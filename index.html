@@ -14,7 +14,7 @@
       --paper-grid-major: rgba(28, 27, 25, 0.09);
       --ink: #1C1B19;
       --ink-muted: #5F5C55;
-      --ink-faint: rgba(28, 27, 25, 0.22);
+      --ink-faint: rgba(28, 27, 25, 0.24);
       --photo-mount: #FAF8F3;
       --vellum-sheet: #F6F3EC;
       --accent-cad: #1C1B19;
@@ -62,7 +62,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 9999;
-      opacity: 0.28;
+      opacity: 0.26;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.14'/%3E%3C/svg%3E");
     }
 
@@ -111,7 +111,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(250, 248, 243, 0.85);
+      background: rgba(250, 248, 243, 0.88);
       border: 0.75px solid var(--ink-faint);
       padding: 4px;
       backdrop-filter: blur(6px);
@@ -188,11 +188,12 @@
       pointer-events: auto;
     }
 
+    /* IMPORTANT: overflow MUST remain visible on .sheet so CAD dimension lines & rotate stem show outside bounds */
     .sheet {
       position: absolute;
       cursor: grab;
       transform-origin: center center;
-      transition: box-shadow 0.25s ease, filter 0.25s ease;
+      overflow: visible;
       will-change: transform, left, top, width, height;
     }
 
@@ -200,13 +201,13 @@
       cursor: grabbing;
     }
 
-    /* Hand-trimmed organic paper shape */
+    /* Inner Paper Body carries the organic cut edge & shadow */
     .sheet-body {
       width: 100%;
       height: 100%;
       position: relative;
       overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
 
     .sheet:hover .sheet-body {
@@ -214,13 +215,13 @@
     }
 
     /* TYPE A: Photo / Render (Darkroom White Matte Print + Marker Label) */
-    .sheet.type-photo {
+    .sheet.type-photo .sheet-body {
       background: var(--photo-mount);
       padding: 10px 10px 30px 10px;
       box-shadow:
-        0 1px 2px rgba(28, 27, 25, 0.14),
-        0 8px 20px -6px rgba(28, 27, 25, 0.18),
-        0 0 0 0.75px rgba(28, 27, 25, 0.12);
+        0 1px 2px rgba(28, 27, 25, 0.16),
+        0 10px 22px -6px rgba(28, 27, 25, 0.2),
+        0 0 0 0.75px rgba(28, 27, 25, 0.14);
       clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
     }
 
@@ -259,13 +260,13 @@
     }
 
     /* TYPE B: Architectural Drawing / Plan / Section (Raw Vellum + CAD Stamp) */
-    .sheet.type-doc {
+    .sheet.type-doc .sheet-body {
       background: var(--vellum-sheet);
       padding: 8px 8px 20px 8px;
       box-shadow:
-        0 1px 2px rgba(28, 27, 25, 0.12),
-        0 6px 16px -6px rgba(28, 27, 25, 0.15),
-        0 0 0 0.75px rgba(28, 27, 25, 0.16);
+        0 1px 2px rgba(28, 27, 25, 0.14),
+        0 8px 18px -6px rgba(28, 27, 25, 0.17),
+        0 0 0 0.75px rgba(28, 27, 25, 0.18);
       clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
     }
 
@@ -310,6 +311,7 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease;
+      z-index: 30;
     }
 
     .sheet:hover .cad-controls,
@@ -317,13 +319,22 @@
       opacity: 1;
     }
 
+    /* Subtle Drafting Bounding Hairline on Hover/Transform */
+    .cad-controls::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border: 0.75px dashed rgba(28, 27, 25, 0.35);
+      pointer-events: none;
+    }
+
     /* 4 Corner CAD Crop/Resize Handles */
     .cad-corner {
       position: absolute;
-      width: 14px;
-      height: 14px;
+      width: 18px;
+      height: 18px;
       pointer-events: auto;
-      z-index: 20;
+      z-index: 35;
     }
 
     .cad-corner::before,
@@ -334,39 +345,40 @@
     }
 
     /* Top-Left */
-    .cad-corner[data-corner="nw"] { top: -4px; left: -4px; cursor: nwse-resize; }
-    .cad-corner[data-corner="nw"]::before { top: 4px; left: 0; width: 10px; height: 0.75px; }
-    .cad-corner[data-corner="nw"]::after { top: 0; left: 4px; width: 0.75px; height: 10px; }
+    .cad-corner[data-corner="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+    .cad-corner[data-corner="nw"]::before { top: 6px; left: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="nw"]::after { top: 0; left: 6px; width: 1px; height: 12px; }
 
     /* Top-Right */
-    .cad-corner[data-corner="ne"] { top: -4px; right: -4px; cursor: nesw-resize; }
-    .cad-corner[data-corner="ne"]::before { top: 4px; right: 0; width: 10px; height: 0.75px; }
-    .cad-corner[data-corner="ne"]::after { top: 0; right: 4px; width: 0.75px; height: 10px; }
+    .cad-corner[data-corner="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+    .cad-corner[data-corner="ne"]::before { top: 6px; right: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="ne"]::after { top: 0; right: 6px; width: 1px; height: 12px; }
 
     /* Bottom-Left */
-    .cad-corner[data-corner="sw"] { bottom: -4px; left: -4px; cursor: nesw-resize; }
-    .cad-corner[data-corner="sw"]::before { bottom: 4px; left: 0; width: 10px; height: 0.75px; }
-    .cad-corner[data-corner="sw"]::after { bottom: 0; left: 4px; width: 0.75px; height: 10px; }
+    .cad-corner[data-corner="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .cad-corner[data-corner="sw"]::before { bottom: 6px; left: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="sw"]::after { bottom: 0; left: 6px; width: 1px; height: 12px; }
 
     /* Bottom-Right */
-    .cad-corner[data-corner="se"] { bottom: -4px; right: -4px; cursor: nwse-resize; }
-    .cad-corner[data-corner="se"]::before { bottom: 4px; right: 0; width: 10px; height: 0.75px; }
-    .cad-corner[data-corner="se"]::after { bottom: 0; right: 4px; width: 0.75px; height: 10px; }
+    .cad-corner[data-corner="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .cad-corner[data-corner="se"]::before { bottom: 6px; right: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="se"]::after { bottom: 0; right: 6px; width: 1px; height: 12px; }
 
     /* Top CAD Rotation Crosshair Stem */
     .cad-rotate-stem {
       position: absolute;
-      top: -22px;
+      top: -26px;
       left: 50%;
       transform: translateX(-50%);
-      width: 18px;
-      height: 22px;
+      width: 24px;
+      height: 26px;
       pointer-events: auto;
       cursor: grab;
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 25;
+      justify-content: flex-end;
+      z-index: 40;
     }
 
     .cad-rotate-stem:active {
@@ -374,17 +386,26 @@
     }
 
     .cad-rotate-cross {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       position: relative;
       transform: rotate(45deg);
       border: 0.75px solid var(--accent-cad);
       background: var(--paper-bg);
     }
 
+    .cad-rotate-cross::before,
+    .cad-rotate-cross::after {
+      content: "";
+      position: absolute;
+      background: var(--accent-cad);
+    }
+    .cad-rotate-cross::before { top: 4px; left: -3px; right: -3px; height: 0.75px; }
+    .cad-rotate-cross::after { left: 4px; top: -3px; bottom: -3px; width: 0.75px; }
+
     .cad-rotate-line {
       width: 0.75px;
-      height: 12px;
+      height: 13px;
       background: var(--accent-cad);
     }
 
@@ -394,14 +415,15 @@
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.14s ease;
+      z-index: 45;
     }
 
     .sheet.is-resizing .cad-dim-overlay {
       opacity: 1;
     }
 
-    /* Width Dimension Line (Top) */
+    /* Extension ticks on corners */
     .dim-width-line {
       position: absolute;
       top: -16px;
@@ -415,9 +437,9 @@
     .dim-width-line::after {
       content: "";
       position: absolute;
-      top: -4px;
+      top: -5px;
       width: 0.75px;
-      height: 9px;
+      height: 11px;
       background: var(--ink);
       transform: rotate(35deg);
     }
@@ -426,15 +448,15 @@
 
     .dim-width-label {
       position: absolute;
-      top: -31px;
+      top: -34px;
       left: 50%;
       transform: translateX(-50%);
       font-family: var(--font-mono);
-      font-size: 9px;
+      font-size: 9.5px;
       color: var(--ink);
       background: var(--paper-bg);
-      padding: 1px 4px;
-      border: 0.5px solid var(--ink-faint);
+      padding: 1px 6px;
+      border: 0.75px solid var(--ink);
       white-space: nowrap;
     }
 
@@ -452,8 +474,8 @@
     .dim-height-line::after {
       content: "";
       position: absolute;
-      left: -4px;
-      width: 9px;
+      left: -5px;
+      width: 11px;
       height: 0.75px;
       background: var(--ink);
       transform: rotate(35deg);
@@ -463,34 +485,42 @@
 
     .dim-height-label {
       position: absolute;
-      right: -54px;
+      right: -66px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--font-mono);
-      font-size: 9px;
+      font-size: 9.5px;
       color: var(--ink);
       background: var(--paper-bg);
-      padding: 1px 4px;
-      border: 0.5px solid var(--ink-faint);
+      padding: 1px 6px;
+      border: 0.75px solid var(--ink);
       white-space: nowrap;
     }
 
     /* Live Protractor Arc Signage (Appears on Rotate) */
     .cad-angle-overlay {
       position: absolute;
-      top: -46px;
+      top: -66px;
       left: 50%;
       transform: translateX(-50%);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.14s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 3px;
+      z-index: 45;
     }
 
     .sheet.is-rotating .cad-angle-overlay {
       opacity: 1;
+    }
+
+    .protractor-arc {
+      width: 54px;
+      height: 22px;
+      display: block;
     }
 
     .angle-readout {
@@ -1038,7 +1068,6 @@
        تغییر دهید، فقط مقادیر داخل همین بخش را ویرایش کنید.
        ============================================================================ */
 
-    // تابع کمکی برای تولید تصاویر تمپلیت موقت (بعداً با مسیر عکس‌های واقعی خودتان جایگزین می‌شود)
     function makeTemplatePlate(code, title, variant) {
       const bg = variant === 'doc' ? '%23F7F4EC' : '%23E4DFD3';
       const stroke = '%231C1B19';
@@ -1061,7 +1090,6 @@
     }
 
     const STUDIO_CONFIG = {
-      // ۱. مشخصات استودیو و بیوگرافی (متن انگلیسی خودتان را جایگزین کنید)
       studioName: "dbmo.studio",
       tagline: "Architecture, Interior Architecture & Spatial Visualization",
       email: "hello@dbmo.studio",
@@ -1072,24 +1100,17 @@
         { label: "LINKEDIN", url: "https://linkedin.com/in/your_username" }
       ],
 
-      // ۲. لیست پروژه‌ها (هر پروژه می‌تواند تا ۱۰ تصویر و مدرک داشته باشد)
-      // نحوه جایگزینی عکس واقعی:
-      // عکس‌های پروژه را در پوشه images/project-01/ در گیت‌هاب آپلود کنید و به جای
-      // makeTemplatePlate(...) بنویسید: 'images/project-01/01.jpg'
       projects: [
         {
           id: "PRJ-01",
-          title: "Monolith Concrete Residence", // عنوان پروژه
-          category: "RESIDENTIAL",            // دسته‌بندی: RESIDENTIAL | INTERIOR | PAVILION
-          location: "Tehran, IR",             // موقعیت مکانی
-          year: "2026",                       // سال طراحی/اجرا
-          area: "640 m²",                     // متراژ
-          status: "Schematic Design",         // وضعیت پروژه
+          title: "Monolith Concrete Residence",
+          category: "RESIDENTIAL",
+          location: "Tehran, IR",
+          year: "2026",
+          area: "640 m²",
+          status: "Schematic Design",
           summary: "A monolithic residential volume defined by 2m × 2m board-formed cast-in-place concrete panels, 4-meter pivoting oak doors, and calibrated morning daylight.",
           sheets: [
-            // type: 'photo' -> نمایش با فریم سفید چاپ عکس و عنوان دست‌نویس ماژیکی
-            // type: 'doc'   -> نمایش روی کاغذ نقشه معماری و فونت فنی اتوکد
-            // span: 'wide' | 'tall' | 'large' | 'sq' -> اندازه و تناسب در گرید Index
             {
               type: "photo",
               caption: "01 — Living Hall & Cast Concrete Wall",
@@ -1216,14 +1237,13 @@
     };
 
     /* ============================================================================
-       موتور تعاملی سایت (نیازی به تغییر این بخش نیست)
+       موتور تعاملی سایت
        ============================================================================ */
 
     let highestZ = 100;
     let activeFilter = 'ALL';
     let allSheets = [];
 
-    // Flatten all project sheets into a single workspace list
     function buildSheetList() {
       allSheets = [];
       STUDIO_CONFIG.projects.forEach((proj) => {
@@ -1237,7 +1257,6 @@
       });
     }
 
-    // View Switcher (DESK / INDEX / PROJECTS)
     function switchView(viewName) {
       closeFocusOverlay();
       document.getElementById('view-desk').style.display = viewName === 'desk' ? 'block' : 'none';
@@ -1252,7 +1271,6 @@
       document.getElementById('desk-hint').style.display = viewName === 'desk' ? 'flex' : 'none';
     }
 
-    // Render Interactive Desk Sheets
     function renderDesk() {
       const desk = document.getElementById('view-desk');
       desk.innerHTML = '';
@@ -1263,7 +1281,6 @@
         const el = document.createElement('div');
         el.className = `sheet type-${item.type}`;
 
-        // Varied organic dimensions based on sheet proportion
         let w = 260, h = 210;
         if (item.span === 'large') { w = 340; h = 250; }
         else if (item.span === 'wide') { w = 330; h = 200; }
@@ -1271,7 +1288,7 @@
         else { w = 230; h = 225; }
 
         const marginX = Math.max(40, vw * 0.08);
-        const marginY = 85;
+        const marginY = 95;
         const maxLeft = Math.max(marginX + 20, vw - w - marginX);
         const maxTop = Math.max(marginY + 20, vh - h - 75);
 
@@ -1301,7 +1318,7 @@
 
           <!-- CAD Drafting Grips & Dimension Readouts -->
           <div class="cad-controls">
-            <div class="cad-rotate-stem" title="Rotate sheet">
+            <div class="cad-rotate-stem" title="Drag to rotate sheet">
               <div class="cad-rotate-cross"></div>
               <div class="cad-rotate-line"></div>
             </div>
@@ -1313,13 +1330,17 @@
 
           <div class="cad-dim-overlay">
             <div class="dim-width-line"></div>
-            <div class="dim-width-label">${Math.round(w)} px</div>
+            <div class="dim-width-label">W: ${Math.round(w)} px</div>
             <div class="dim-height-line"></div>
-            <div class="dim-height-label">${Math.round(h)} px</div>
+            <div class="dim-height-label">H: ${Math.round(h)} px</div>
           </div>
 
           <div class="cad-angle-overlay">
             <div class="angle-readout">∠ ${angle}°</div>
+            <svg class="protractor-arc" viewBox="0 0 54 22">
+              <path d="M 4 20 A 26 26 0 0 1 50 20" fill="none" stroke="#1C1B19" stroke-width="0.75" stroke-dasharray="2 2"/>
+              <line x1="27" y1="22" x2="27" y2="4" stroke="#1C1B19" stroke-width="0.75"/>
+            </svg>
           </div>
         `;
 
@@ -1332,7 +1353,6 @@
       renderDesk();
     }
 
-    // Drag, 4-Corner CAD Resize, CAD Rotate, and Click-to-Inspect
     function attachSheetInteractions(el, item) {
       let mode = null; // 'drag' | 'resize' | 'rotate'
       let activeCorner = null;
@@ -1349,6 +1369,7 @@
       const rotateHandle = el.querySelector('.cad-rotate-stem');
       rotateHandle.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
+        e.preventDefault();
         bringToFront();
         mode = 'rotate';
         moved = false;
@@ -1361,13 +1382,13 @@
         el.dataset.ptrStart = initialPointerAngle;
         el.dataset.cx = cx;
         el.dataset.cy = cy;
-        rotateHandle.setPointerCapture(e.pointerId);
       });
 
       // 4-Corner Resize Handles
       el.querySelectorAll('.cad-corner').forEach((corner) => {
         corner.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
+          e.preventDefault();
           bringToFront();
           mode = 'resize';
           activeCorner = corner.dataset.corner;
@@ -1379,7 +1400,6 @@
           startTop = parseFloat(el.style.top);
           startW = el.offsetWidth;
           startH = el.offsetHeight;
-          corner.setPointerCapture(e.pointerId);
         });
       });
 
@@ -1393,7 +1413,6 @@
         startY = e.clientY;
         startLeft = parseFloat(el.style.left);
         startTop = parseFloat(el.style.top);
-        el.setPointerCapture(e.pointerId);
       });
 
       window.addEventListener('pointermove', (e) => {
@@ -1434,8 +1453,8 @@
           el.style.left = `${newLeft}px`;
           el.style.top = `${newTop}px`;
 
-          el.querySelector('.dim-width-label').textContent = `${Math.round(newW)} px`;
-          el.querySelector('.dim-height-label').textContent = `${Math.round(newH)} px`;
+          el.querySelector('.dim-width-label').textContent = `W: ${Math.round(newW)} px`;
+          el.querySelector('.dim-height-label').textContent = `H: ${Math.round(newH)} px`;
         }
 
         if (mode === 'rotate') {
@@ -1463,7 +1482,6 @@
       });
     }
 
-    // Render Puzzle Masonry Index (View 2)
     function renderPuzzleIndex() {
       const grid = document.getElementById('puzzle-grid');
       grid.innerHTML = '';
@@ -1484,7 +1502,6 @@
       });
     }
 
-    // Render Categorized Project Folders (View 3)
     function renderProjectsArchive() {
       const filterBar = document.getElementById('filter-bar');
       const categories = ['ALL', ...new Set(STUDIO_CONFIG.projects.map(p => p.category))];
@@ -1527,7 +1544,6 @@
       renderProjectsArchive();
     }
 
-    // Stage 1: Single Sheet Inspection Overlay
     function openFocusOverlay(item) {
       const backdrop = document.getElementById('focus-backdrop');
       const stage = document.getElementById('focus-stage');
@@ -1565,7 +1581,6 @@
       stage.style.pointerEvents = 'none';
     }
 
-    // Stage 2: Full Project Folder Modal
     function openProjectFolder(projectId) {
       closeFocusOverlay();
       const proj = STUDIO_CONFIG.projects.find(p => p.id === projectId);
@@ -1619,7 +1634,6 @@
       document.getElementById('folder-modal').style.display = 'none';
     }
 
-    // Studio & Contact Modal
     function openStudioModal() {
       const modal = document.getElementById('studio-modal');
       const sheet = document.getElementById('studio-sheet-content');
@@ -1645,7 +1659,6 @@
       document.getElementById('studio-modal').style.display = 'none';
     }
 
-    // Keyboard ESC Handler
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeFocusOverlay();
@@ -1654,7 +1667,6 @@
       }
     });
 
-    // Initialize Site
     buildSheetList();
     renderDesk();
     renderPuzzleIndex();

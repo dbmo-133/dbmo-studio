@@ -1,1 +1,1664 @@
-dbmo.studio is coming soon
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dbmo.studio — Architecture & Spatial Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #F3EFE6;
+      --paper-grid-minor: rgba(28, 27, 25, 0.045);
+      --paper-grid-major: rgba(28, 27, 25, 0.09);
+      --ink: #1C1B19;
+      --ink-muted: #5F5C55;
+      --ink-faint: rgba(28, 27, 25, 0.22);
+      --photo-mount: #FAF8F3;
+      --vellum-sheet: #F6F3EC;
+      --accent-cad: #1C1B19;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --font-marker: 'Caveat', cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--paper-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow: hidden;
+    }
+
+    /* Drafting Paper Surface & Grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, var(--paper-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--paper-grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    }
+
+    /* Subtle Cotton Paper Grain */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.28;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.14'/%3E%3C/svg%3E");
+    }
+
+    /* Top Minimal Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 500;
+      background: linear-gradient(to bottom, rgba(243, 239, 230, 0.94) 65%, rgba(243, 239, 230, 0));
+      pointer-events: none;
+    }
+
+    .brand {
+      pointer-events: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    nav.main-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(250, 248, 243, 0.85);
+      border: 0.75px solid var(--ink-faint);
+      padding: 4px;
+      backdrop-filter: blur(6px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: var(--paper-bg);
+    }
+
+    .header-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .action-link {
+      background: none;
+      border: 0.75px solid var(--ink-faint);
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .action-link:hover {
+      border-color: var(--ink);
+      background: rgba(28, 27, 25, 0.05);
+    }
+
+    /* Bottom Status Hint */
+    .desk-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      z-index: 400;
+    }
+
+    /* VIEW 1: INTERACTIVE DESK */
+    #view-desk {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: absolute;
+      cursor: grab;
+      transform-origin: center center;
+      transition: box-shadow 0.25s ease, filter 0.25s ease;
+      will-change: transform, left, top, width, height;
+    }
+
+    .sheet:active {
+      cursor: grabbing;
+    }
+
+    /* Hand-trimmed organic paper shape */
+    .sheet-body {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet:hover .sheet-body {
+      transform: translateY(-2px);
+    }
+
+    /* TYPE A: Photo / Render (Darkroom White Matte Print + Marker Label) */
+    .sheet.type-photo {
+      background: var(--photo-mount);
+      padding: 10px 10px 30px 10px;
+      box-shadow:
+        0 1px 2px rgba(28, 27, 25, 0.14),
+        0 8px 20px -6px rgba(28, 27, 25, 0.18),
+        0 0 0 0.75px rgba(28, 27, 25, 0.12);
+      clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
+    }
+
+    .sheet.type-photo .img-well {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #E8E4DA;
+      box-shadow: inset 0 0 0 0.75px rgba(28, 27, 25, 0.12);
+      position: relative;
+    }
+
+    .sheet.type-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .sheet.type-photo .marker-title {
+      position: absolute;
+      bottom: 5px;
+      left: 12px;
+      right: 12px;
+      font-family: var(--font-marker);
+      font-size: 16px;
+      font-weight: 700;
+      color: #1A1918;
+      letter-spacing: 0.01em;
+      transform: rotate(-0.6deg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* TYPE B: Architectural Drawing / Plan / Section (Raw Vellum + CAD Stamp) */
+    .sheet.type-doc {
+      background: var(--vellum-sheet);
+      padding: 8px 8px 20px 8px;
+      box-shadow:
+        0 1px 2px rgba(28, 27, 25, 0.12),
+        0 6px 16px -6px rgba(28, 27, 25, 0.15),
+        0 0 0 0.75px rgba(28, 27, 25, 0.16);
+      clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
+    }
+
+    .sheet.type-doc .img-well {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F8F6F0;
+      position: relative;
+    }
+
+    .sheet.type-doc img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .sheet.type-doc .cad-title {
+      position: absolute;
+      bottom: 4px;
+      left: 9px;
+      right: 9px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* CAD Drafting Controls (Hairline 0.75px AutoCAD Style) */
+    .cad-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .sheet:hover .cad-controls,
+    .sheet.is-transforming .cad-controls {
+      opacity: 1;
+    }
+
+    /* 4 Corner CAD Crop/Resize Handles */
+    .cad-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: auto;
+      z-index: 20;
+    }
+
+    .cad-corner::before,
+    .cad-corner::after {
+      content: "";
+      position: absolute;
+      background: var(--accent-cad);
+    }
+
+    /* Top-Left */
+    .cad-corner[data-corner="nw"] { top: -4px; left: -4px; cursor: nwse-resize; }
+    .cad-corner[data-corner="nw"]::before { top: 4px; left: 0; width: 10px; height: 0.75px; }
+    .cad-corner[data-corner="nw"]::after { top: 0; left: 4px; width: 0.75px; height: 10px; }
+
+    /* Top-Right */
+    .cad-corner[data-corner="ne"] { top: -4px; right: -4px; cursor: nesw-resize; }
+    .cad-corner[data-corner="ne"]::before { top: 4px; right: 0; width: 10px; height: 0.75px; }
+    .cad-corner[data-corner="ne"]::after { top: 0; right: 4px; width: 0.75px; height: 10px; }
+
+    /* Bottom-Left */
+    .cad-corner[data-corner="sw"] { bottom: -4px; left: -4px; cursor: nesw-resize; }
+    .cad-corner[data-corner="sw"]::before { bottom: 4px; left: 0; width: 10px; height: 0.75px; }
+    .cad-corner[data-corner="sw"]::after { bottom: 0; left: 4px; width: 0.75px; height: 10px; }
+
+    /* Bottom-Right */
+    .cad-corner[data-corner="se"] { bottom: -4px; right: -4px; cursor: nwse-resize; }
+    .cad-corner[data-corner="se"]::before { bottom: 4px; right: 0; width: 10px; height: 0.75px; }
+    .cad-corner[data-corner="se"]::after { bottom: 0; right: 4px; width: 0.75px; height: 10px; }
+
+    /* Top CAD Rotation Crosshair Stem */
+    .cad-rotate-stem {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 22px;
+      pointer-events: auto;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 25;
+    }
+
+    .cad-rotate-stem:active {
+      cursor: grabbing;
+    }
+
+    .cad-rotate-cross {
+      width: 9px;
+      height: 9px;
+      position: relative;
+      transform: rotate(45deg);
+      border: 0.75px solid var(--accent-cad);
+      background: var(--paper-bg);
+    }
+
+    .cad-rotate-line {
+      width: 0.75px;
+      height: 12px;
+      background: var(--accent-cad);
+    }
+
+    /* Live Architectural Dimension Signage (Appears on Resize) */
+    .cad-dim-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .sheet.is-resizing .cad-dim-overlay {
+      opacity: 1;
+    }
+
+    /* Width Dimension Line (Top) */
+    .dim-width-line {
+      position: absolute;
+      top: -16px;
+      left: 0;
+      right: 0;
+      height: 0.75px;
+      background: var(--ink);
+    }
+
+    .dim-width-line::before,
+    .dim-width-line::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 0.75px;
+      height: 9px;
+      background: var(--ink);
+      transform: rotate(35deg);
+    }
+    .dim-width-line::before { left: 0; }
+    .dim-width-line::after { right: 0; }
+
+    .dim-width-label {
+      position: absolute;
+      top: -31px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink);
+      background: var(--paper-bg);
+      padding: 1px 4px;
+      border: 0.5px solid var(--ink-faint);
+      white-space: nowrap;
+    }
+
+    /* Height Dimension Line (Right) */
+    .dim-height-line {
+      position: absolute;
+      right: -16px;
+      top: 0;
+      bottom: 0;
+      width: 0.75px;
+      background: var(--ink);
+    }
+
+    .dim-height-line::before,
+    .dim-height-line::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      width: 9px;
+      height: 0.75px;
+      background: var(--ink);
+      transform: rotate(35deg);
+    }
+    .dim-height-line::before { top: 0; }
+    .dim-height-line::after { bottom: 0; }
+
+    .dim-height-label {
+      position: absolute;
+      right: -54px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink);
+      background: var(--paper-bg);
+      padding: 1px 4px;
+      border: 0.5px solid var(--ink-faint);
+      white-space: nowrap;
+    }
+
+    /* Live Protractor Arc Signage (Appears on Rotate) */
+    .cad-angle-overlay {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sheet.is-rotating .cad-angle-overlay {
+      opacity: 1;
+    }
+
+    .angle-readout {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink);
+      background: var(--paper-bg);
+      border: 0.75px solid var(--ink);
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+
+    /* VIEW 2: PUZZLE MASONRY INDEX */
+    #view-index {
+      position: fixed;
+      inset: 0;
+      padding: 76px 28px 48px 28px;
+      overflow-y: auto;
+      z-index: 20;
+      display: none;
+    }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-auto-rows: 135px;
+      grid-auto-flow: dense;
+      gap: 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .puzzle-item {
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      overflow: hidden;
+    }
+
+    .puzzle-item:hover {
+      transform: translateY(-3px);
+      z-index: 5;
+    }
+
+    .puzzle-item.span-wide { grid-column: span 2; grid-row: span 1; }
+    .puzzle-item.span-tall { grid-column: span 1; grid-row: span 2; }
+    .puzzle-item.span-large { grid-column: span 2; grid-row: span 2; }
+    .puzzle-item.span-sq { grid-column: span 1; grid-row: span 1; }
+
+    .puzzle-item.type-photo {
+      background: var(--photo-mount);
+      padding: 8px 8px 24px 8px;
+      box-shadow: 0 2px 8px rgba(28, 27, 25, 0.1), 0 0 0 0.75px rgba(28, 27, 25, 0.12);
+    }
+
+    .puzzle-item.type-doc {
+      background: var(--vellum-sheet);
+      padding: 6px 6px 18px 6px;
+      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.08), 0 0 0 0.75px rgba(28, 27, 25, 0.16);
+    }
+
+    .puzzle-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .puzzle-item .marker-title {
+      position: absolute;
+      bottom: 3px;
+      left: 9px;
+      font-family: var(--font-marker);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .puzzle-item .cad-title {
+      position: absolute;
+      bottom: 3px;
+      left: 7px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* VIEW 3: PROJECTS ARCHIVE FOLDERS */
+    #view-projects {
+      position: fixed;
+      inset: 0;
+      padding: 82px 28px 56px 28px;
+      overflow-y: auto;
+      z-index: 20;
+      display: none;
+    }
+
+    .projects-container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 0.75px solid var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: rgba(28, 27, 25, 0.05);
+    }
+
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 28px;
+    }
+
+    .dossier-folder {
+      cursor: pointer;
+      position: relative;
+      padding-top: 20px;
+      transition: transform 0.25s ease;
+    }
+
+    .dossier-folder:hover {
+      transform: translateY(-4px);
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 21px;
+      padding: 0 14px;
+      background: #EAE4D7;
+      border: 0.75px solid var(--ink-faint);
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .folder-body {
+      background: #EFECE3;
+      border: 0.75px solid var(--ink-faint);
+      padding: 14px;
+      box-shadow: 0 6px 18px -6px rgba(28, 27, 25, 0.14);
+    }
+
+    .folder-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--photo-mount);
+      padding: 7px;
+      border: 0.5px solid var(--ink-faint);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .folder-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .folder-meta-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .folder-title {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .folder-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* SINGLE SHEET FOCUS OVERLAY (STAGE 1) */
+    #focus-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(243, 239, 230, 0.84);
+      backdrop-filter: blur(5px);
+      z-index: 800;
+      display: none;
+      pointer-events: none;
+    }
+
+    #focus-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      pointer-events: none;
+    }
+
+    .focus-card {
+      background: var(--photo-mount);
+      border: 0.75px solid var(--ink);
+      max-width: 680px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24);
+      pointer-events: auto;
+      position: relative;
+      animation: cardPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .focus-img-wrap {
+      width: 100%;
+      max-height: 54vh;
+      overflow: hidden;
+      background: #EAE5D9;
+      margin-bottom: 16px;
+      border: 0.5px solid var(--ink-faint);
+    }
+
+    .focus-img-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 54vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .focus-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .focus-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .focus-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .focus-summary {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .focus-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper-bg);
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: 0.75px solid var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    /* FULL PROJECT FOLDER MODAL (STAGE 2) */
+    #folder-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: var(--paper-bg);
+      overflow-y: auto;
+      display: none;
+      padding: 32px 28px 80px 28px;
+    }
+
+    .folder-modal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .modal-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 0.75px solid var(--ink-faint);
+      margin-bottom: 32px;
+      position: sticky;
+      top: 0;
+      background: var(--paper-bg);
+      z-index: 10;
+    }
+
+    .project-header-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 36px;
+      margin-bottom: 42px;
+      padding-bottom: 28px;
+      border-bottom: 0.75px solid var(--ink-faint);
+    }
+
+    @media (max-width: 768px) {
+      .project-header-grid { grid-template-columns: 1fr; }
+    }
+
+    .project-full-title {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 6px 0 14px 0;
+    }
+
+    .project-full-desc {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-muted);
+    }
+
+    .project-specs-table {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      row-gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      align-content: start;
+      border-left: 0.75px solid var(--ink-faint);
+      padding-left: 20px;
+    }
+
+    .spec-label { color: var(--ink-muted); }
+    .spec-val { color: var(--ink); }
+
+    .project-plates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .plate-figure {
+      background: var(--photo-mount);
+      border: 0.75px solid var(--ink-faint);
+      padding: 16px;
+    }
+
+    .plate-figure img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      background: #ECE8DE;
+    }
+
+    .plate-caption {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* STUDIO / ABOUT MODAL */
+    #studio-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(243, 239, 230, 0.92);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .studio-sheet {
+      background: var(--photo-mount);
+      border: 0.75px solid var(--ink);
+      max-width: 620px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2);
+    }
+
+    .studio-bio {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      margin: 18px 0 24px 0;
+    }
+
+    .studio-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 0.75px solid var(--ink-faint);
+    }
+
+    .studio-links a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 0.75px solid var(--ink-faint);
+      padding: 8px 12px;
+    }
+
+    .studio-links a:hover {
+      background: var(--ink);
+      color: var(--paper-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header>
+    <div class="brand" onclick="switchView('desk')">
+      <span class="brand-name">dbmo.studio</span>
+      <span class="brand-sub">Architecture &amp; Spatial Practice</span>
+    </div>
+
+    <nav class="main-nav">
+      <button class="nav-btn active" id="btn-desk" onclick="switchView('desk')">DESK</button>
+      <button class="nav-btn" id="btn-index" onclick="switchView('index')">INDEX</button>
+      <button class="nav-btn" id="btn-projects" onclick="switchView('projects')">PROJECTS</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="action-link" id="btn-shuffle" onclick="shuffleDesk()">SHUFFLE</button>
+      <button class="action-link" onclick="openStudioModal()">STUDIO / CONTACT</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: INTERACTIVE WORKSPACE DESK -->
+  <main id="view-desk"></main>
+
+  <!-- VIEW 2: PUZZLE MASONRY INDEX -->
+  <section id="view-index">
+    <div class="puzzle-grid" id="puzzle-grid"></div>
+  </section>
+
+  <!-- VIEW 3: CATEGORIZED PROJECT FOLDERS -->
+  <section id="view-projects">
+    <div class="projects-container">
+      <div class="filter-bar" id="filter-bar"></div>
+      <div class="folders-grid" id="folders-grid"></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM HINT -->
+  <div class="desk-hint" id="desk-hint">
+    <span>DRAG SHEETS TO REARRANGE · DRAG CORNERS TO SCALE · TOP CROSSHAIR TO ROTATE</span>
+    <span>CLICK ANY SHEET TO INSPECT</span>
+  </div>
+
+  <!-- STAGE 1: SINGLE SHEET FOCUS OVERLAY -->
+  <div id="focus-backdrop" onclick="closeFocusOverlay()"></div>
+  <div id="focus-stage" onclick="if(event.target === this) closeFocusOverlay()">
+    <div class="focus-card" id="focus-card"></div>
+  </div>
+
+  <!-- STAGE 2: FULL PROJECT FOLDER MODAL -->
+  <div id="folder-modal">
+    <div class="folder-modal-inner" id="folder-modal-content"></div>
+  </div>
+
+  <!-- STUDIO INFO & CONTACT MODAL -->
+  <div id="studio-modal" onclick="if(event.target === this) closeStudioModal()">
+    <div class="studio-sheet" id="studio-sheet-content"></div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       تنظیمات و اطلاعات محتوایی سایت (STUDIO_CONFIG)
+       راهنما: هر زمان بخواهید متن بیوگرافی، ایمیل، شبکه‌های اجتماعی یا پروژه‌ها را
+       تغییر دهید، فقط مقادیر داخل همین بخش را ویرایش کنید.
+       ============================================================================ */
+
+    // تابع کمکی برای تولید تصاویر تمپلیت موقت (بعداً با مسیر عکس‌های واقعی خودتان جایگزین می‌شود)
+    function makeTemplatePlate(code, title, variant) {
+      const bg = variant === 'doc' ? '%23F7F4EC' : '%23E4DFD3';
+      const stroke = '%231C1B19';
+      const geometry = variant === 'doc'
+        ? `<rect x='40' y='40' width='520' height='320' fill='none' stroke='${stroke}' stroke-width='1.2'/>
+           <line x1='40' y1='160' x2='560' y2='160' stroke='${stroke}' stroke-width='0.8' stroke-dasharray='6 4'/>
+           <line x1='240' y1='40' x2='240' y2='360' stroke='${stroke}' stroke-width='0.8'/>
+           <circle cx='390' cy='240' r='68' fill='none' stroke='${stroke}' stroke-width='1'/>
+           <path d='M240 160 L390 240 L560 120' fill='none' stroke='${stroke}' stroke-width='0.7'/>`
+        : `<rect x='0' y='0' width='600' height='400' fill='${bg}'/>
+           <polygon points='0,400 220,150 430,400' fill='%23D2CCC0'/>
+           <polygon points='260,400 450,190 600,400' fill='%23C4BEB0'/>
+           <rect x='110' y='95' width='140' height='210' fill='%23B8B1A2' opacity='0.65'/>`;
+
+      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'>
+        <rect width='600' height='400' fill='${bg}'/>
+        ${geometry}
+        <text x='30' y='372' font-family='monospace' font-size='12' fill='${stroke}' opacity='0.55'>${code} // ${title}</text>
+      </svg>`;
+    }
+
+    const STUDIO_CONFIG = {
+      // ۱. مشخصات استودیو و بیوگرافی (متن انگلیسی خودتان را جایگزین کنید)
+      studioName: "dbmo.studio",
+      tagline: "Architecture, Interior Architecture & Spatial Visualization",
+      email: "hello@dbmo.studio",
+      bio: "dbmo.studio is an independent architectural practice focused on tactile materiality, monolithic spatial proportions, and daylight-driven interior architecture. Working across residential, cultural, and bespoke interior commissions, the studio bridges rigorous architectural drafting with atmospheric spatial visualization.",
+      socials: [
+        { label: "EMAIL: hello@dbmo.studio", url: "mailto:hello@dbmo.studio" },
+        { label: "INSTAGRAM", url: "https://instagram.com/your_username" },
+        { label: "LINKEDIN", url: "https://linkedin.com/in/your_username" }
+      ],
+
+      // ۲. لیست پروژه‌ها (هر پروژه می‌تواند تا ۱۰ تصویر و مدرک داشته باشد)
+      // نحوه جایگزینی عکس واقعی:
+      // عکس‌های پروژه را در پوشه images/project-01/ در گیت‌هاب آپلود کنید و به جای
+      // makeTemplatePlate(...) بنویسید: 'images/project-01/01.jpg'
+      projects: [
+        {
+          id: "PRJ-01",
+          title: "Monolith Concrete Residence", // عنوان پروژه
+          category: "RESIDENTIAL",            // دسته‌بندی: RESIDENTIAL | INTERIOR | PAVILION
+          location: "Tehran, IR",             // موقعیت مکانی
+          year: "2026",                       // سال طراحی/اجرا
+          area: "640 m²",                     // متراژ
+          status: "Schematic Design",         // وضعیت پروژه
+          summary: "A monolithic residential volume defined by 2m × 2m board-formed cast-in-place concrete panels, 4-meter pivoting oak doors, and calibrated morning daylight.",
+          sheets: [
+            // type: 'photo' -> نمایش با فریم سفید چاپ عکس و عنوان دست‌نویس ماژیکی
+            // type: 'doc'   -> نمایش روی کاغذ نقشه معماری و فونت فنی اتوکد
+            // span: 'wide' | 'tall' | 'large' | 'sq' -> اندازه و تناسب در گرید Index
+            {
+              type: "photo",
+              caption: "01 — Living Hall & Cast Concrete Wall",
+              span: "large",
+              src: makeTemplatePlate("PRJ-01 / 01", "LIVING HALL RENDER", "photo")
+            },
+            {
+              type: "doc",
+              caption: "02 — Ground Floor Architectural Plan",
+              span: "tall",
+              src: makeTemplatePlate("PRJ-01 / 02", "GROUND FLOOR PLAN 1:100", "doc")
+            },
+            {
+              type: "photo",
+              caption: "03 — Custom Hearth & Rough Metal Study",
+              span: "sq",
+              src: makeTemplatePlate("PRJ-01 / 03", "HEARTH DETAIL", "photo")
+            },
+            {
+              type: "doc",
+              caption: "04 — Longitudinal Section A-A",
+              span: "wide",
+              src: makeTemplatePlate("PRJ-01 / 04", "SECTION A-A", "doc")
+            }
+          ]
+        },
+        {
+          id: "PRJ-02",
+          title: "Timber & Stone Courtyard House",
+          category: "RESIDENTIAL",
+          location: "Lavasan, IR",
+          year: "2025",
+          area: "820 m²",
+          status: "Under Construction",
+          summary: "Organized around a sunken stone courtyard, balancing raw travertine retaining walls with slender blackened steel roof planes.",
+          sheets: [
+            {
+              type: "photo",
+              caption: "01 — Courtyard Perspective at Dusk",
+              span: "wide",
+              src: makeTemplatePlate("PRJ-02 / 01", "COURTYARD PERSPECTIVE", "photo")
+            },
+            {
+              type: "doc",
+              caption: "02 — Site Topography & Roof Plan",
+              span: "sq",
+              src: makeTemplatePlate("PRJ-02 / 02", "SITE PLAN", "doc")
+            },
+            {
+              type: "photo",
+              caption: "03 — Travertine & Oak Threshold",
+              span: "tall",
+              src: makeTemplatePlate("PRJ-02 / 03", "THRESHOLD STUDY", "photo")
+            },
+            {
+              type: "doc",
+              caption: "04 — Wall Section & Louver Detail",
+              span: "sq",
+              src: makeTemplatePlate("PRJ-02 / 04", "FACADE DETAIL 1:20", "doc")
+            }
+          ]
+        },
+        {
+          id: "PRJ-03",
+          title: "Minimalist Gallery & Atelier",
+          category: "INTERIOR",
+          location: "Frankfurt, DE",
+          year: "2025",
+          area: "310 m²",
+          status: "Completed",
+          summary: "Adaptive reuse of an industrial loft into a quiet exhibition space and architectural studio with lime-plastered walls and brushed aluminum joinery.",
+          sheets: [
+            {
+              type: "photo",
+              caption: "01 — Main Exhibition Room",
+              span: "large",
+              src: makeTemplatePlate("PRJ-03 / 01", "EXHIBITION ROOM", "photo")
+            },
+            {
+              type: "doc",
+              caption: "02 — Lighting & Ceiling Grid Layout",
+              span: "wide",
+              src: makeTemplatePlate("PRJ-03 / 02", "REFLECTED CEILING PLAN", "doc")
+            },
+            {
+              type: "photo",
+              caption: "03 — Material Palette & Plaster Sample",
+              span: "sq",
+              src: makeTemplatePlate("PRJ-03 / 03", "MATERIAL STUDY", "photo")
+            }
+          ]
+        },
+        {
+          id: "PRJ-04",
+          title: "Cliffside Meditation Pavilion",
+          category: "PAVILION",
+          location: "Mazandaran, IR",
+          year: "2024",
+          area: "145 m²",
+          status: "Concept Design",
+          summary: "A cantilevered timber and weathered steel pavilion anchored into a coastal slope, framing uninterrupted horizon views.",
+          sheets: [
+            {
+              type: "photo",
+              caption: "01 — Cantilevered View Toward Horizon",
+              span: "wide",
+              src: makeTemplatePlate("PRJ-04 / 01", "HORIZON VIEW", "photo")
+            },
+            {
+              type: "doc",
+              caption: "02 — Structural Framing Axonometric",
+              span: "tall",
+              src: makeTemplatePlate("PRJ-04 / 02", "AXONOMETRIC DIAGRAM", "doc")
+            },
+            {
+              type: "photo",
+              caption: "03 — Physical Timber Study Model",
+              span: "sq",
+              src: makeTemplatePlate("PRJ-04 / 03", "1:50 TIMBER MODEL", "photo")
+            }
+          ]
+        }
+      ]
+    };
+
+    /* ============================================================================
+       موتور تعاملی سایت (نیازی به تغییر این بخش نیست)
+       ============================================================================ */
+
+    let highestZ = 100;
+    let activeFilter = 'ALL';
+    let allSheets = [];
+
+    // Flatten all project sheets into a single workspace list
+    function buildSheetList() {
+      allSheets = [];
+      STUDIO_CONFIG.projects.forEach((proj) => {
+        proj.sheets.forEach((sheet, idx) => {
+          allSheets.push({
+            uid: `${proj.id}-${idx}`,
+            project: proj,
+            ...sheet
+          });
+        });
+      });
+    }
+
+    // View Switcher (DESK / INDEX / PROJECTS)
+    function switchView(viewName) {
+      closeFocusOverlay();
+      document.getElementById('view-desk').style.display = viewName === 'desk' ? 'block' : 'none';
+      document.getElementById('view-index').style.display = viewName === 'index' ? 'block' : 'none';
+      document.getElementById('view-projects').style.display = viewName === 'projects' ? 'block' : 'none';
+
+      document.getElementById('btn-desk').classList.toggle('active', viewName === 'desk');
+      document.getElementById('btn-index').classList.toggle('active', viewName === 'index');
+      document.getElementById('btn-projects').classList.toggle('active', viewName === 'projects');
+
+      document.getElementById('btn-shuffle').style.display = viewName === 'desk' ? 'inline-block' : 'none';
+      document.getElementById('desk-hint').style.display = viewName === 'desk' ? 'flex' : 'none';
+    }
+
+    // Render Interactive Desk Sheets
+    function renderDesk() {
+      const desk = document.getElementById('view-desk');
+      desk.innerHTML = '';
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      allSheets.forEach((item, i) => {
+        const el = document.createElement('div');
+        el.className = `sheet type-${item.type}`;
+
+        // Varied organic dimensions based on sheet proportion
+        let w = 260, h = 210;
+        if (item.span === 'large') { w = 340; h = 250; }
+        else if (item.span === 'wide') { w = 330; h = 200; }
+        else if (item.span === 'tall') { w = 225; h = 300; }
+        else { w = 230; h = 225; }
+
+        const marginX = Math.max(40, vw * 0.08);
+        const marginY = 85;
+        const maxLeft = Math.max(marginX + 20, vw - w - marginX);
+        const maxTop = Math.max(marginY + 20, vh - h - 75);
+
+        const left = marginX + Math.random() * (maxLeft - marginX);
+        const top = marginY + Math.random() * (maxTop - marginY);
+        const angle = (Math.random() * 18 - 9).toFixed(1);
+
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.zIndex = 20 + i;
+        el.dataset.angle = angle;
+        el.style.transform = `rotate(${angle}deg)`;
+
+        const labelHtml = item.type === 'photo'
+          ? `<div class="marker-title">${item.project.title}</div>`
+          : `<div class="cad-title">${item.project.id} // ${item.project.title}</div>`;
+
+        el.innerHTML = `
+          <div class="sheet-body">
+            <div class="img-well">
+              <img src="${item.src}" alt="${item.project.title}" loading="lazy" />
+            </div>
+            ${labelHtml}
+          </div>
+
+          <!-- CAD Drafting Grips & Dimension Readouts -->
+          <div class="cad-controls">
+            <div class="cad-rotate-stem" title="Rotate sheet">
+              <div class="cad-rotate-cross"></div>
+              <div class="cad-rotate-line"></div>
+            </div>
+            <div class="cad-corner" data-corner="nw"></div>
+            <div class="cad-corner" data-corner="ne"></div>
+            <div class="cad-corner" data-corner="sw"></div>
+            <div class="cad-corner" data-corner="se"></div>
+          </div>
+
+          <div class="cad-dim-overlay">
+            <div class="dim-width-line"></div>
+            <div class="dim-width-label">${Math.round(w)} px</div>
+            <div class="dim-height-line"></div>
+            <div class="dim-height-label">${Math.round(h)} px</div>
+          </div>
+
+          <div class="cad-angle-overlay">
+            <div class="angle-readout">∠ ${angle}°</div>
+          </div>
+        `;
+
+        attachSheetInteractions(el, item);
+        desk.appendChild(el);
+      });
+    }
+
+    function shuffleDesk() {
+      renderDesk();
+    }
+
+    // Drag, 4-Corner CAD Resize, CAD Rotate, and Click-to-Inspect
+    function attachSheetInteractions(el, item) {
+      let mode = null; // 'drag' | 'resize' | 'rotate'
+      let activeCorner = null;
+      let startX = 0, startY = 0;
+      let startLeft = 0, startTop = 0, startW = 0, startH = 0, startAngle = 0;
+      let moved = false;
+
+      const bringToFront = () => {
+        highestZ += 1;
+        el.style.zIndex = highestZ;
+      };
+
+      // Rotate Handle
+      const rotateHandle = el.querySelector('.cad-rotate-stem');
+      rotateHandle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        bringToFront();
+        mode = 'rotate';
+        moved = false;
+        el.classList.add('is-transforming', 'is-rotating');
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        startAngle = parseFloat(el.dataset.angle || 0);
+        const initialPointerAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+        el.dataset.ptrStart = initialPointerAngle;
+        el.dataset.cx = cx;
+        el.dataset.cy = cy;
+        rotateHandle.setPointerCapture(e.pointerId);
+      });
+
+      // 4-Corner Resize Handles
+      el.querySelectorAll('.cad-corner').forEach((corner) => {
+        corner.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          bringToFront();
+          mode = 'resize';
+          activeCorner = corner.dataset.corner;
+          moved = false;
+          el.classList.add('is-transforming', 'is-resizing');
+          startX = e.clientX;
+          startY = e.clientY;
+          startLeft = parseFloat(el.style.left);
+          startTop = parseFloat(el.style.top);
+          startW = el.offsetWidth;
+          startH = el.offsetHeight;
+          corner.setPointerCapture(e.pointerId);
+        });
+      });
+
+      // Main Sheet Drag
+      el.addEventListener('pointerdown', (e) => {
+        if (mode) return;
+        bringToFront();
+        mode = 'drag';
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = parseFloat(el.style.left);
+        startTop = parseFloat(el.style.top);
+        el.setPointerCapture(e.pointerId);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!mode) return;
+
+        if (mode === 'drag') {
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          el.style.left = `${startLeft + dx}px`;
+          el.style.top = `${startTop + dy}px`;
+        }
+
+        if (mode === 'resize') {
+          moved = true;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          let newW = startW;
+          let newH = startH;
+          let newLeft = startLeft;
+          let newTop = startTop;
+
+          if (activeCorner.includes('e')) newW = Math.max(150, Math.min(720, startW + dx));
+          if (activeCorner.includes('s')) newH = Math.max(130, Math.min(620, startH + dy));
+          if (activeCorner.includes('w')) {
+            const proposedW = Math.max(150, Math.min(720, startW - dx));
+            newLeft = startLeft + (startW - proposedW);
+            newW = proposedW;
+          }
+          if (activeCorner.includes('n')) {
+            const proposedH = Math.max(130, Math.min(620, startH - dy));
+            newTop = startTop + (startH - proposedH);
+            newH = proposedH;
+          }
+
+          el.style.width = `${newW}px`;
+          el.style.height = `${newH}px`;
+          el.style.left = `${newLeft}px`;
+          el.style.top = `${newTop}px`;
+
+          el.querySelector('.dim-width-label').textContent = `${Math.round(newW)} px`;
+          el.querySelector('.dim-height-label').textContent = `${Math.round(newH)} px`;
+        }
+
+        if (mode === 'rotate') {
+          moved = true;
+          const cx = parseFloat(el.dataset.cx);
+          const cy = parseFloat(el.dataset.cy);
+          const ptrStart = parseFloat(el.dataset.ptrStart);
+          const currentPtr = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+          const nextAngle = (startAngle + (currentPtr - ptrStart)).toFixed(1);
+          el.dataset.angle = nextAngle;
+          el.style.transform = `rotate(${nextAngle}deg)`;
+          el.querySelector('.angle-readout').textContent = `∠ ${nextAngle}°`;
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!mode) return;
+        const wasClick = mode === 'drag' && !moved;
+        mode = null;
+        activeCorner = null;
+        el.classList.remove('is-transforming', 'is-resizing', 'is-rotating');
+        if (wasClick) {
+          openFocusOverlay(item);
+        }
+      });
+    }
+
+    // Render Puzzle Masonry Index (View 2)
+    function renderPuzzleIndex() {
+      const grid = document.getElementById('puzzle-grid');
+      grid.innerHTML = '';
+
+      allSheets.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = `puzzle-item type-${item.type} span-${item.span || 'sq'}`;
+        const labelHtml = item.type === 'photo'
+          ? `<div class="marker-title">${item.project.title}</div>`
+          : `<div class="cad-title">${item.project.id} // ${item.project.title}</div>`;
+
+        div.innerHTML = `
+          <img src="${item.src}" alt="${item.project.title}" loading="lazy" />
+          ${labelHtml}
+        `;
+        div.onclick = () => openFocusOverlay(item);
+        grid.appendChild(div);
+      });
+    }
+
+    // Render Categorized Project Folders (View 3)
+    function renderProjectsArchive() {
+      const filterBar = document.getElementById('filter-bar');
+      const categories = ['ALL', ...new Set(STUDIO_CONFIG.projects.map(p => p.category))];
+
+      filterBar.innerHTML = categories.map(cat => `
+        <button class="filter-btn ${activeFilter === cat ? 'active' : ''}" onclick="setProjectFilter('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+
+      const foldersGrid = document.getElementById('folders-grid');
+      const filtered = activeFilter === 'ALL'
+        ? STUDIO_CONFIG.projects
+        : STUDIO_CONFIG.projects.filter(p => p.category === activeFilter);
+
+      foldersGrid.innerHTML = filtered.map(proj => `
+        <article class="dossier-folder" onclick="openProjectFolder('${proj.id}')">
+          <div class="folder-tab">
+            <span>${proj.id}</span>
+            <span>·</span>
+            <span>${proj.year}</span>
+          </div>
+          <div class="folder-body">
+            <div class="folder-thumb">
+              <img src="${proj.sheets[0].src}" alt="${proj.title}" loading="lazy" />
+            </div>
+            <div class="folder-meta-top">
+              <span>${proj.category} — ${proj.location}</span>
+              <span>${proj.sheets.length} SHEETS</span>
+            </div>
+            <h3 class="folder-title">${proj.title}</h3>
+            <p class="folder-desc">${proj.summary}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setProjectFilter(cat) {
+      activeFilter = cat;
+      renderProjectsArchive();
+    }
+
+    // Stage 1: Single Sheet Inspection Overlay
+    function openFocusOverlay(item) {
+      const backdrop = document.getElementById('focus-backdrop');
+      const stage = document.getElementById('focus-stage');
+      const card = document.getElementById('focus-card');
+
+      card.innerHTML = `
+        <div class="focus-img-wrap">
+          <img src="${item.src}" alt="${item.caption}" />
+        </div>
+        <div class="focus-info-row">
+          <div>
+            <div class="focus-kicker">${item.project.id} · ${item.project.location} · ${item.project.year} — ${item.caption}</div>
+            <h2 class="focus-title">${item.project.title}</h2>
+            <p class="focus-summary">${item.project.summary}</p>
+          </div>
+          <div class="focus-actions">
+            <button class="btn-primary" onclick="openProjectFolder('${item.project.id}')">OPEN PROJECT FOLDER →</button>
+            <button class="btn-close" onclick="closeFocusOverlay()">CLOSE [ESC]</button>
+          </div>
+        </div>
+      `;
+
+      backdrop.style.display = 'block';
+      backdrop.style.pointerEvents = 'auto';
+      stage.style.display = 'flex';
+      stage.style.pointerEvents = 'auto';
+    }
+
+    function closeFocusOverlay() {
+      const backdrop = document.getElementById('focus-backdrop');
+      const stage = document.getElementById('focus-stage');
+      backdrop.style.display = 'none';
+      backdrop.style.pointerEvents = 'none';
+      stage.style.display = 'none';
+      stage.style.pointerEvents = 'none';
+    }
+
+    // Stage 2: Full Project Folder Modal
+    function openProjectFolder(projectId) {
+      closeFocusOverlay();
+      const proj = STUDIO_CONFIG.projects.find(p => p.id === projectId);
+      if (!proj) return;
+
+      const modal = document.getElementById('folder-modal');
+      const content = document.getElementById('folder-modal-content');
+
+      const platesHtml = proj.sheets.map((sheet, idx) => `
+        <figure class="plate-figure">
+          <img src="${sheet.src}" alt="${sheet.caption}" loading="lazy" />
+          <figcaption class="plate-caption">
+            <span>${sheet.caption}</span>
+            <span>SHEET ${String(idx + 1).padStart(2, '0')} / ${String(proj.sheets.length).padStart(2, '0')}</span>
+          </figcaption>
+        </figure>
+      `).join('');
+
+      content.innerHTML = `
+        <div class="modal-topbar">
+          <span class="brand-name">${proj.id} // PROJECT DOSSIER</span>
+          <button class="btn-close" onclick="closeProjectFolder()">← BACK TO STUDIO</button>
+        </div>
+
+        <div class="project-header-grid">
+          <div>
+            <div class="focus-kicker">${proj.category} · ${proj.status}</div>
+            <h1 class="project-full-title">${proj.title}</h1>
+            <p class="project-full-desc">${proj.summary}</p>
+          </div>
+
+          <div class="project-specs-table">
+            <span class="spec-label">LOCATION</span><span class="spec-val">${proj.location}</span>
+            <span class="spec-label">YEAR</span><span class="spec-val">${proj.year}</span>
+            <span class="spec-label">AREA</span><span class="spec-val">${proj.area}</span>
+            <span class="spec-label">STATUS</span><span class="spec-val">${proj.status}</span>
+            <span class="spec-label">DOCUMENTS</span><span class="spec-val">${proj.sheets.length} PLATES</span>
+          </div>
+        </div>
+
+        <div class="project-plates-list">
+          ${platesHtml}
+        </div>
+      `;
+
+      modal.style.display = 'block';
+      modal.scrollTop = 0;
+    }
+
+    function closeProjectFolder() {
+      document.getElementById('folder-modal').style.display = 'none';
+    }
+
+    // Studio & Contact Modal
+    function openStudioModal() {
+      const modal = document.getElementById('studio-modal');
+      const sheet = document.getElementById('studio-sheet-content');
+
+      const linksHtml = STUDIO_CONFIG.socials.map(s => `
+        <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>
+      `).join('');
+
+      sheet.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="brand-name">${STUDIO_CONFIG.studioName}</span>
+          <button class="btn-close" onclick="closeStudioModal()">CLOSE [×]</button>
+        </div>
+        <div class="focus-kicker" style="margin-top:8px;">${STUDIO_CONFIG.tagline}</div>
+        <p class="studio-bio">${STUDIO_CONFIG.bio}</p>
+        <div class="studio-links">${linksHtml}</div>
+      `;
+
+      modal.style.display = 'flex';
+    }
+
+    function closeStudioModal() {
+      document.getElementById('studio-modal').style.display = 'none';
+    }
+
+    // Keyboard ESC Handler
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeFocusOverlay();
+        closeProjectFolder();
+        closeStudioModal();
+      }
+    });
+
+    // Initialize Site
+    buildSheetList();
+    renderDesk();
+    renderPuzzleIndex();
+    renderProjectsArchive();
+  </script>
+</body>
+</html>

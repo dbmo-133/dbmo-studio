@@ -6,7 +6,7 @@
   <title>dbmo.studio — Architecture & Spatial Practice</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --paper-bg: #F3EFE6;
@@ -17,23 +17,15 @@
       --ink-faint: rgba(28, 27, 25, 0.24);
       --photo-mount: #FAF8F3;
       --vellum-sheet: #F6F3EC;
-      --accent-cad: #1C1B19;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, sans-serif;
       --font-mono: 'Space Mono', monospace;
       --font-marker: 'Caveat', cursive;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       background-color: var(--paper-bg);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -41,11 +33,7 @@
     }
 
     body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background-image:
         linear-gradient(to right, var(--paper-grid-major) 1px, transparent 1px),
         linear-gradient(to bottom, var(--paper-grid-major) 1px, transparent 1px),
@@ -54,825 +42,226 @@
       background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
     }
 
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.26;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.14'/%3E%3C/svg%3E");
-    }
-
     header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 58px;
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 500;
+      position: fixed; top: 0; left: 0; right: 0; height: 58px; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; z-index: 500;
       background: linear-gradient(to bottom, rgba(243, 239, 230, 0.94) 65%, rgba(243, 239, 230, 0));
       pointer-events: none;
     }
 
-    .brand {
-      pointer-events: auto;
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .brand-name {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 12px; cursor: pointer; }
+    .brand-name { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase; }
 
     nav.main-nav {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(250, 248, 243, 0.88);
-      border: 0.75px solid var(--ink-faint);
-      padding: 4px;
-      backdrop-filter: blur(6px);
+      pointer-events: auto; display: flex; align-items: center; gap: 6px;
+      background: rgba(250, 248, 243, 0.88); border: 0.75px solid var(--ink-faint); padding: 4px;
     }
 
     .nav-btn {
-      background: transparent;
-      border: none;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      padding: 6px 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: transparent; border: none; font-family: var(--font-mono); font-size: 11px;
+      letter-spacing: 0.06em; color: var(--ink-muted); padding: 6px 12px; cursor: pointer;
     }
-
     .nav-btn:hover { color: var(--ink); }
     .nav-btn.active { background: var(--ink); color: var(--paper-bg); }
 
-    .header-actions {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
     .action-link {
-      background: none;
-      border: 0.75px solid var(--ink-faint);
-      padding: 6px 11px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      color: var(--ink);
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      background: none; border: 0.75px solid var(--ink-faint); padding: 6px 11px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink); cursor: pointer;
     }
-
-    .action-link:hover {
-      border-color: var(--ink);
-      background: rgba(28, 27, 25, 0.05);
-    }
+    .action-link:hover { border-color: var(--ink); background: rgba(28, 27, 25, 0.05); }
 
     .desk-hint {
-      position: fixed;
-      bottom: 16px;
-      left: 28px;
-      right: 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-muted);
-      letter-spacing: 0.05em;
-      pointer-events: none;
-      z-index: 400;
+      position: fixed; bottom: 16px; left: 28px; right: 28px;
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 10px; color: var(--ink-muted); pointer-events: none; z-index: 400;
     }
 
-    #view-desk {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      overflow: hidden;
-      pointer-events: auto;
-    }
+    #view-desk { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
 
     .sheet {
-      position: absolute;
-      cursor: grab;
-      transform-origin: center center;
-      overflow: visible;
-      will-change: transform, left, top, width, height;
+      position: absolute; cursor: grab; transform-origin: center center; overflow: visible;
     }
-
     .sheet:active { cursor: grabbing; }
 
     .sheet-body {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      transition: transform 0.2s ease;
     }
-
     .sheet:hover .sheet-body { transform: translateY(-2px); }
 
     .sheet.type-photo .sheet-body {
-      background: var(--photo-mount);
-      padding: 10px 10px 30px 10px;
-      box-shadow:
-        0 1px 2px rgba(28, 27, 25, 0.16),
-        0 10px 22px -6px rgba(28, 27, 25, 0.2),
-        0 0 0 0.75px rgba(28, 27, 25, 0.14);
+      background: var(--photo-mount); padding: 10px 10px 30px 10px;
+      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.14), 0 10px 22px -6px rgba(28, 27, 25, 0.2), 0 0 0 0.75px rgba(28, 27, 25, 0.14);
       clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
     }
 
-    .sheet.type-photo .img-well {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--photo-mount);
-      box-shadow: inset 0 0 0 0.75px rgba(28, 27, 25, 0.1);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sheet.type-photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      pointer-events: none;
-    }
-
-    .sheet.type-photo .marker-title {
-      position: absolute;
-      bottom: 5px;
-      left: 12px;
-      right: 12px;
-      font-family: var(--font-marker);
-      font-size: 16px;
-      font-weight: 700;
-      color: #1A1918;
-      letter-spacing: 0.01em;
-      transform: rotate(-0.6deg);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
     .sheet.type-doc .sheet-body {
-      background: var(--vellum-sheet);
-      padding: 8px 8px 20px 8px;
-      box-shadow:
-        0 1px 2px rgba(28, 27, 25, 0.14),
-        0 8px 18px -6px rgba(28, 27, 25, 0.17),
-        0 0 0 0.75px rgba(28, 27, 25, 0.18);
+      background: var(--vellum-sheet); padding: 8px 8px 20px 8px;
+      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.12), 0 8px 18px -6px rgba(28, 27, 25, 0.17), 0 0 0 0.75px rgba(28, 27, 25, 0.18);
       clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
     }
 
-    .sheet.type-doc .img-well {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--vellum-sheet);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .img-well {
+      width: 100%; height: 100%; overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sheet.type-photo .img-well { background: var(--photo-mount); box-shadow: inset 0 0 0 0.75px rgba(28, 27, 25, 0.1); }
+    .sheet.type-doc .img-well { background: var(--vellum-sheet); }
+
+    .img-well img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .sheet.type-doc img { mix-blend-mode: multiply; }
+
+    .marker-title {
+      position: absolute; bottom: 5px; left: 12px; right: 12px;
+      font-family: var(--font-marker); font-size: 16px; font-weight: 700; color: #1A1918;
+      transform: rotate(-0.6deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
-    .sheet.type-doc img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      pointer-events: none;
-      mix-blend-mode: multiply;
+    .cad-title {
+      position: absolute; bottom: 4px; left: 9px; right: 9px;
+      font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
-    .sheet.type-doc .cad-title {
-      position: absolute;
-      bottom: 4px;
-      left: 9px;
-      right: 9px;
-      font-family: var(--font-mono);
-      font-size: 8.5px;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
+    /* CAD Drafting Controls */
     .cad-controls {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.18s ease;
-      z-index: 30;
+      position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; z-index: 30;
     }
-
-    .sheet:hover .cad-controls,
-    .sheet.is-transforming .cad-controls { opacity: 1; }
-
+    .sheet:hover .cad-controls, .sheet.is-transforming .cad-controls { opacity: 1; }
     .cad-controls::before {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border: 0.75px dashed rgba(28, 27, 25, 0.35);
-      pointer-events: none;
+      content: ""; position: absolute; inset: -3px; border: 0.75px dashed rgba(28, 27, 25, 0.35); pointer-events: none;
     }
 
-    .cad-corner {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      pointer-events: auto;
-      z-index: 35;
-    }
-
-    .cad-corner::before,
-    .cad-corner::after {
-      content: "";
-      position: absolute;
-      background: var(--accent-cad);
-    }
-
+    .cad-corner { position: absolute; width: 18px; height: 18px; pointer-events: auto; z-index: 35; }
+    .cad-corner::before, .cad-corner::after { content: ""; position: absolute; background: var(--ink); }
     .cad-corner[data-corner="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
     .cad-corner[data-corner="nw"]::before { top: 6px; left: 0; width: 12px; height: 1px; }
     .cad-corner[data-corner="nw"]::after { top: 0; left: 6px; width: 1px; height: 12px; }
-
     .cad-corner[data-corner="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
     .cad-corner[data-corner="ne"]::before { top: 6px; right: 0; width: 12px; height: 1px; }
     .cad-corner[data-corner="ne"]::after { top: 0; right: 6px; width: 1px; height: 12px; }
-
     .cad-corner[data-corner="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
     .cad-corner[data-corner="sw"]::before { bottom: 6px; left: 0; width: 12px; height: 1px; }
     .cad-corner[data-corner="sw"]::after { bottom: 0; left: 6px; width: 1px; height: 12px; }
-
     .cad-corner[data-corner="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
     .cad-corner[data-corner="se"]::before { bottom: 6px; right: 0; width: 12px; height: 1px; }
     .cad-corner[data-corner="se"]::after { bottom: 0; right: 6px; width: 1px; height: 12px; }
 
     .cad-rotate-stem {
-      position: absolute;
-      top: -26px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 24px;
-      height: 26px;
-      pointer-events: auto;
-      cursor: grab;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      z-index: 40;
+      position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 26px; pointer-events: auto; cursor: grab;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; z-index: 40;
     }
-
-    .cad-rotate-stem:active { cursor: grabbing; }
-
     .cad-rotate-cross {
-      width: 10px;
-      height: 10px;
-      position: relative;
-      transform: rotate(45deg);
-      border: 0.75px solid var(--accent-cad);
-      background: var(--paper-bg);
+      width: 10px; height: 10px; position: relative; transform: rotate(45deg);
+      border: 0.75px solid var(--ink); background: var(--paper-bg);
     }
+    .cad-rotate-line { width: 0.75px; height: 13px; background: var(--ink); }
 
-    .cad-rotate-cross::before,
-    .cad-rotate-cross::after {
-      content: "";
-      position: absolute;
-      background: var(--accent-cad);
-    }
-    .cad-rotate-cross::before { top: 4px; left: -3px; right: -3px; height: 0.75px; }
-    .cad-rotate-cross::after { left: 4px; top: -3px; bottom: -3px; width: 0.75px; }
-
-    .cad-rotate-line {
-      width: 0.75px;
-      height: 13px;
-      background: var(--accent-cad);
-    }
-
-    .cad-dim-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.14s ease;
-      z-index: 45;
-    }
-
+    .cad-dim-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 45; }
     .sheet.is-resizing .cad-dim-overlay { opacity: 1; }
-
-    .dim-width-line {
-      position: absolute;
-      top: -16px;
-      left: 0;
-      right: 0;
-      height: 0.75px;
-      background: var(--ink);
-    }
-
-    .dim-width-line::before,
-    .dim-width-line::after {
-      content: "";
-      position: absolute;
-      top: -5px;
-      width: 0.75px;
-      height: 11px;
-      background: var(--ink);
-      transform: rotate(35deg);
-    }
-    .dim-width-line::before { left: 0; }
-    .dim-width-line::after { right: 0; }
-
+    .dim-width-line { position: absolute; top: -16px; left: 0; right: 0; height: 0.75px; background: var(--ink); }
     .dim-width-label {
-      position: absolute;
-      top: -34px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--ink);
-      background: var(--paper-bg);
-      padding: 1px 6px;
-      border: 0.75px solid var(--ink);
-      white-space: nowrap;
+      position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--ink);
+      background: var(--paper-bg); padding: 1px 6px; border: 0.75px solid var(--ink); white-space: nowrap;
     }
-
-    .dim-height-line {
-      position: absolute;
-      right: -16px;
-      top: 0;
-      bottom: 0;
-      width: 0.75px;
-      background: var(--ink);
-    }
-
-    .dim-height-line::before,
-    .dim-height-line::after {
-      content: "";
-      position: absolute;
-      left: -5px;
-      width: 11px;
-      height: 0.75px;
-      background: var(--ink);
-      transform: rotate(35deg);
-    }
-    .dim-height-line::before { top: 0; }
-    .dim-height-line::after { bottom: 0; }
-
+    .dim-height-line { position: absolute; right: -16px; top: 0; bottom: 0; width: 0.75px; background: var(--ink); }
     .dim-height-label {
-      position: absolute;
-      right: -66px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--ink);
-      background: var(--paper-bg);
-      padding: 1px 6px;
-      border: 0.75px solid var(--ink);
-      white-space: nowrap;
+      position: absolute; right: -66px; top: 50%; transform: translateY(-50%);
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--ink);
+      background: var(--paper-bg); padding: 1px 6px; border: 0.75px solid var(--ink); white-space: nowrap;
     }
 
     .cad-angle-overlay {
-      position: absolute;
-      top: -66px;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.14s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      z-index: 45;
+      position: absolute; top: -64px; left: 50%; transform: translateX(-50%);
+      pointer-events: none; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 45;
     }
-
     .sheet.is-rotating .cad-angle-overlay { opacity: 1; }
-    .protractor-arc { width: 54px; height: 22px; display: block; }
-
     .angle-readout {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--ink);
-      background: var(--paper-bg);
-      border: 0.75px solid var(--ink);
-      padding: 1px 6px;
-      white-space: nowrap;
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--ink);
+      background: var(--paper-bg); border: 0.75px solid var(--ink); padding: 1px 6px; white-space: nowrap;
     }
 
-    #view-index {
-      position: fixed;
-      inset: 0;
-      padding: 76px 28px 48px 28px;
-      overflow-y: auto;
-      z-index: 20;
-      display: none;
-    }
-
+    /* INDEX VIEW */
+    #view-index { position: fixed; inset: 0; padding: 76px 28px 48px 28px; overflow-y: auto; z-index: 20; display: none; }
     .puzzle-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      grid-auto-rows: 145px;
-      grid-auto-flow: dense;
-      gap: 16px;
-      max-width: 1440px;
-      margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-auto-rows: 145px; grid-auto-flow: dense; gap: 16px; max-width: 1440px; margin: 0 auto;
     }
-
-    .puzzle-item {
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-      overflow: hidden;
-    }
-
+    .puzzle-item { cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s ease; }
     .puzzle-item:hover { transform: translateY(-3px); z-index: 5; }
     .puzzle-item.span-wide { grid-column: span 2; grid-row: span 1; }
     .puzzle-item.span-tall { grid-column: span 1; grid-row: span 2; }
     .puzzle-item.span-large { grid-column: span 2; grid-row: span 2; }
     .puzzle-item.span-sq { grid-column: span 1; grid-row: span 1; }
-
-    .puzzle-item.type-photo {
-      background: var(--photo-mount);
-      padding: 8px 8px 24px 8px;
-      box-shadow: 0 2px 8px rgba(28, 27, 25, 0.1), 0 0 0 0.75px rgba(28, 27, 25, 0.12);
-    }
-
-    .puzzle-item.type-doc {
-      background: var(--vellum-sheet);
-      padding: 6px 6px 18px 6px;
-      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.08), 0 0 0 0.75px rgba(28, 27, 25, 0.16);
-    }
-
+    .puzzle-item.type-photo { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(28, 27, 25, 0.1), 0 0 0 0.75px rgba(28, 27, 25, 0.12); }
+    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 6px 6px 18px 6px; box-shadow: 0 2px 6px rgba(28, 27, 25, 0.08), 0 0 0 0.75px rgba(28, 27, 25, 0.16); }
     .puzzle-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .puzzle-item .marker-title { bottom: 3px; left: 9px; font-size: 14px; }
+    .puzzle-item .cad-title { bottom: 3px; left: 7px; font-size: 8px; }
 
-    .puzzle-item .marker-title {
-      position: absolute;
-      bottom: 3px;
-      left: 9px;
-      font-family: var(--font-marker);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .puzzle-item .cad-title {
-      position: absolute;
-      bottom: 3px;
-      left: 7px;
-      font-family: var(--font-mono);
-      font-size: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-    }
-
-    #view-projects {
-      position: fixed;
-      inset: 0;
-      padding: 82px 28px 56px 28px;
-      overflow-y: auto;
-      z-index: 20;
-      display: none;
-    }
-
+    /* PROJECTS VIEW */
+    #view-projects { position: fixed; inset: 0; padding: 82px 28px 56px 28px; overflow-y: auto; z-index: 20; display: none; }
     .projects-container { max-width: 1240px; margin: 0 auto; }
-
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
-    }
-
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
     .filter-btn {
-      background: transparent;
-      border: 0.75px solid var(--ink-faint);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      padding: 6px 12px;
-      color: var(--ink-muted);
-      cursor: pointer;
+      background: transparent; border: 0.75px solid var(--ink-faint); font-family: var(--font-mono);
+      font-size: 10.5px; padding: 6px 12px; color: var(--ink-muted); cursor: pointer;
     }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      border-color: var(--ink);
-      color: var(--ink);
-      background: rgba(28, 27, 25, 0.05);
-    }
-
-    .folders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 28px;
-    }
-
-    .dossier-folder {
-      cursor: pointer;
-      position: relative;
-      padding-top: 20px;
-      transition: transform 0.25s ease;
-    }
-
+    .filter-btn.active, .filter-btn:hover { border-color: var(--ink); color: var(--ink); background: rgba(28, 27, 25, 0.05); }
+    .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 28px; }
+    .dossier-folder { cursor: pointer; position: relative; padding-top: 20px; transition: transform 0.25s ease; }
     .dossier-folder:hover { transform: translateY(-4px); }
-
     .folder-tab {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 21px;
-      padding: 0 14px;
-      background: #EAE4D7;
-      border: 0.75px solid var(--ink-faint);
-      border-bottom: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink);
+      position: absolute; top: 0; left: 0; height: 21px; padding: 0 14px;
+      background: #EAE4D7; border: 0.75px solid var(--ink-faint); border-bottom: none;
+      display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--ink);
     }
-
-    .folder-body {
-      background: #EFECE3;
-      border: 0.75px solid var(--ink-faint);
-      padding: 14px;
-      box-shadow: 0 6px 18px -6px rgba(28, 27, 25, 0.14);
-    }
-
-    .folder-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: var(--photo-mount);
-      padding: 7px;
-      border: 0.5px solid var(--ink-faint);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
+    .folder-body { background: #EFECE3; border: 0.75px solid var(--ink-faint); padding: 14px; box-shadow: 0 6px 18px -6px rgba(28, 27, 25, 0.14); }
+    .folder-thumb { width: 100%; aspect-ratio: 16 / 10; background: var(--photo-mount); padding: 7px; border: 0.5px solid var(--ink-faint); margin-bottom: 14px; overflow: hidden; }
     .folder-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .folder-meta-top {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-
+    .folder-meta-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); margin-bottom: 6px; }
     .folder-title { font-size: 18px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .folder-desc { font-size: 12.5px; line-height: 1.55; color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    .folder-desc {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--ink-muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    #focus-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(243, 239, 230, 0.84);
-      backdrop-filter: blur(5px);
-      z-index: 800;
-      display: none;
-      pointer-events: none;
-    }
-
-    #focus-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 24px;
-      pointer-events: none;
-    }
-
-    .focus-card {
-      background: var(--photo-mount);
-      border: 0.75px solid var(--ink);
-      max-width: 720px;
-      width: 100%;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24);
-      pointer-events: auto;
-      position: relative;
-      animation: cardPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes cardPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .focus-img-wrap {
-      width: 100%;
-      max-height: 54vh;
-      overflow: hidden;
-      background: #EAE5D9;
-      margin-bottom: 16px;
-      border: 0.5px solid var(--ink-faint);
-    }
-
+    /* OVERLAYS */
+    #focus-backdrop { position: fixed; inset: 0; background: rgba(243, 239, 230, 0.84); backdrop-filter: blur(5px); z-index: 800; display: none; }
+    #focus-stage { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; padding: 40px 24px; }
+    .focus-card { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 720px; width: 100%; padding: 18px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24); }
+    .focus-img-wrap { width: 100%; max-height: 54vh; overflow: hidden; background: #EAE5D9; margin-bottom: 16px; border: 0.5px solid var(--ink-faint); }
     .focus-img-wrap img { width: 100%; height: 100%; max-height: 54vh; object-fit: contain; display: block; }
-
     .focus-info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-
-    .focus-kicker {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
+    .focus-kicker { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
     .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
     .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
-
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
-    .btn-primary {
-      background: var(--ink);
-      color: var(--paper-bg);
-      border: none;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      padding: 10px 14px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .btn-primary { background: var(--ink); color: var(--paper-bg); border: none; font-family: var(--font-mono); font-size: 11px; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
+    .btn-close { background: transparent; border: 0.75px solid var(--ink-faint); font-family: var(--font-mono); font-size: 10px; padding: 5px 10px; cursor: pointer; color: var(--ink); }
 
-    .btn-primary:hover { opacity: 0.88; }
-
-    .btn-close {
-      background: transparent;
-      border: 0.75px solid var(--ink-faint);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 5px 10px;
-      cursor: pointer;
-      color: var(--ink);
-    }
-
-    #folder-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 1100;
-      background: var(--paper-bg);
-      overflow-y: auto;
-      display: none;
-      padding: 32px 28px 80px 28px;
-    }
-
+    #folder-modal { position: fixed; inset: 0; z-index: 1100; background: var(--paper-bg); overflow-y: auto; display: none; padding: 32px 28px 80px 28px; }
     .folder-modal-inner { max-width: 1120px; margin: 0 auto; }
-
-    .modal-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 18px;
-      border-bottom: 0.75px solid var(--ink-faint);
-      margin-bottom: 32px;
-      position: sticky;
-      top: 0;
-      background: var(--paper-bg);
-      z-index: 10;
-    }
-
-    .project-header-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 36px;
-      margin-bottom: 42px;
-      padding-bottom: 28px;
-      border-bottom: 0.75px solid var(--ink-faint);
-    }
-
-    @media (max-width: 768px) {
-      .project-header-grid { grid-template-columns: 1fr; }
-    }
-
-    .project-full-title { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; margin: 6px 0 14px 0; }
+    .modal-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 0.75px solid var(--ink-faint); margin-bottom: 32px; position: sticky; top: 0; background: var(--paper-bg); z-index: 10; }
+    .project-header-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; margin-bottom: 42px; padding-bottom: 28px; border-bottom: 0.75px solid var(--ink-faint); }
+    @media (max-width: 768px) { .project-header-grid { grid-template-columns: 1fr; } }
+    .project-full-title { font-size: 28px; font-weight: 500; margin: 6px 0 14px 0; }
     .project-full-desc { font-size: 14.5px; line-height: 1.7; color: var(--ink-muted); }
-
-    .project-specs-table {
-      display: grid;
-      grid-template-columns: 115px 1fr;
-      row-gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      align-content: start;
-      border-left: 0.75px solid var(--ink-faint);
-      padding-left: 20px;
-    }
-
+    .project-specs-table { display: grid; grid-template-columns: 115px 1fr; row-gap: 10px; font-family: var(--font-mono); font-size: 11px; align-content: start; border-left: 0.75px solid var(--ink-faint); padding-left: 20px; }
     .spec-label { color: var(--ink-muted); }
     .spec-val { color: var(--ink); line-height: 1.45; }
-
     .project-plates-list { display: flex; flex-direction: column; gap: 44px; }
-
-    .plate-figure {
-      background: var(--photo-mount);
-      border: 0.75px solid var(--ink-faint);
-      padding: 16px;
-    }
-
+    .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 16px; }
     .plate-figure img { width: 100%; max-height: 78vh; object-fit: contain; display: block; background: #ECE8DE; }
+    .plate-caption { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
 
-    .plate-caption {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    #studio-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 1200;
-      background: rgba(243, 239, 230, 0.92);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .studio-sheet {
-      background: var(--photo-mount);
-      border: 0.75px solid var(--ink);
-      max-width: 620px;
-      width: 100%;
-      padding: 32px;
-      box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2);
-    }
-
+    #studio-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(243, 239, 230, 0.92); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 32px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2); }
     .studio-bio { font-size: 14.5px; line-height: 1.75; color: var(--ink); margin: 18px 0 24px 0; }
-
-    .studio-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 18px;
-      border-top: 0.75px solid var(--ink-faint);
-    }
-
-    .studio-links a {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink);
-      text-decoration: none;
-      border: 0.75px solid var(--ink-faint);
-      padding: 8px 12px;
-    }
-
+    .studio-links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 18px; border-top: 0.75px solid var(--ink-faint); }
+    .studio-links a { font-family: var(--font-mono); font-size: 11px; color: var(--ink); text-decoration: none; border: 0.75px solid var(--ink-faint); padding: 8px 12px; }
     .studio-links a:hover { background: var(--ink); color: var(--paper-bg); }
   </style>
 </head>
@@ -938,7 +327,6 @@
         { label: "INSTAGRAM", url: "https://instagram.com/your_username" },
         { label: "LINKEDIN", url: "https://linkedin.com/in/your_username" }
       ],
-
       projects: [
         {
           id: "PRJ-01",
@@ -975,11 +363,7 @@
       allSheets = [];
       STUDIO_CONFIG.projects.forEach((proj) => {
         proj.sheets.forEach((sheet, idx) => {
-          allSheets.push({
-            uid: `${proj.id}-${idx}`,
-            project: proj,
-            ...sheet
-          });
+          allSheets.push({ uid: `${proj.id}-${idx}`, project: proj, ...sheet });
         });
       });
     }
@@ -989,64 +373,32 @@
       document.getElementById('view-desk').style.display = viewName === 'desk' ? 'block' : 'none';
       document.getElementById('view-index').style.display = viewName === 'index' ? 'block' : 'none';
       document.getElementById('view-projects').style.display = viewName === 'projects' ? 'block' : 'none';
-
       document.getElementById('btn-desk').classList.toggle('active', viewName === 'desk');
       document.getElementById('btn-index').classList.toggle('active', viewName === 'index');
       document.getElementById('btn-projects').classList.toggle('active', viewName === 'projects');
-
       document.getElementById('btn-shuffle').style.display = viewName === 'desk' ? 'inline-block' : 'none';
       document.getElementById('desk-hint').style.display = viewName === 'desk' ? 'flex' : 'none';
     }
 
-    // Automatic fallback if file extension in GitHub was uploaded as .JPG, .png, or .webp
-    function handleImageFallback(img, baseSrc) {
-      const candidates = [
-        baseSrc.replace(/\.jpg$/i, '.JPG'),
-        baseSrc.replace(/\.jpg$/i, '.png'),
-        baseSrc.replace(/\.jpg$/i, '.PNG'),
-        baseSrc.replace(/\.jpg$/i, '.webp')
-      ];
-      const attempt = parseInt(img.dataset.attempt || '0', 10);
-      if (attempt < candidates.length) {
-        img.dataset.attempt = String(attempt + 1);
-        img.src = candidates[attempt];
-      }
-    }
-
     function fitSheetToNaturalAspect(el, img, item) {
       if (!img.naturalWidth || !img.naturalHeight) return;
-
       const padX = item.type === 'photo' ? 20 : 16;
       const padY = item.type === 'photo' ? 40 : 28;
-
       const baseArea = 64000 + (Math.random() * 14000);
       const ratio = img.naturalWidth / img.naturalHeight;
-
       let innerW = Math.sqrt(baseArea * ratio);
       let innerH = innerW / ratio;
-
       const maxInnerW = Math.min(430, window.innerWidth * 0.42);
       const maxInnerH = Math.min(390, window.innerHeight * 0.46);
-      if (innerW > maxInnerW) {
-        innerW = maxInnerW;
-        innerH = innerW / ratio;
-      }
-      if (innerH > maxInnerH) {
-        innerH = maxInnerH;
-        innerW = innerH * ratio;
-      }
-
+      if (innerW > maxInnerW) { innerW = maxInnerW; innerH = innerW / ratio; }
+      if (innerH > maxInnerH) { innerH = maxInnerH; innerW = innerH * ratio; }
       const finalW = Math.round(innerW + padX);
       const finalH = Math.round(innerH + padY);
-
       el.style.width = `${finalW}px`;
       el.style.height = `${finalH}px`;
       el.dataset.aspect = (finalW / finalH).toFixed(4);
-
-      const wLabel = el.querySelector('.dim-width-label');
-      const hLabel = el.querySelector('.dim-height-label');
-      if (wLabel) wLabel.textContent = `W: ${finalW} px`;
-      if (hLabel) hLabel.textContent = `H: ${finalH} px`;
+      el.querySelector('.dim-width-label').textContent = `W: ${finalW} px`;
+      el.querySelector('.dim-height-label').textContent = `H: ${finalH} px`;
     }
 
     function renderDesk() {
@@ -1058,15 +410,11 @@
       allSheets.forEach((item, i) => {
         const el = document.createElement('div');
         el.className = `sheet type-${item.type}`;
-
-        const w = 270;
-        const h = 230;
-
+        const w = 270, h = 230;
         const marginX = Math.max(40, vw * 0.08);
         const marginY = 95;
         const maxLeft = Math.max(marginX + 20, vw - w - marginX);
         const maxTop = Math.max(marginY + 20, vh - h - 75);
-
         const left = marginX + Math.random() * (maxLeft - marginX);
         const top = marginY + Math.random() * (maxTop - marginY);
         const angle = (Math.random() * 18 - 9).toFixed(1);
@@ -1090,7 +438,6 @@
             </div>
             ${labelHtml}
           </div>
-
           <div class="cad-controls">
             <div class="cad-rotate-stem" title="Drag to rotate sheet">
               <div class="cad-rotate-cross"></div>
@@ -1101,17 +448,15 @@
             <div class="cad-corner" data-corner="sw"></div>
             <div class="cad-corner" data-corner="se"></div>
           </div>
-
           <div class="cad-dim-overlay">
             <div class="dim-width-line"></div>
-            <div class="dim-width-label">W: ${Math.round(w)} px</div>
+            <div class="dim-width-label">W: ${w} px</div>
             <div class="dim-height-line"></div>
-            <div class="dim-height-label">H: ${Math.round(h)} px</div>
+            <div class="dim-height-label">H: ${h} px</div>
           </div>
-
           <div class="cad-angle-overlay">
             <div class="angle-readout">∠ ${angle}°</div>
-            <svg class="protractor-arc" viewBox="0 0 54 22">
+            <svg width="54" height="22" viewBox="0 0 54 22">
               <path d="M 4 20 A 26 26 0 0 1 50 20" fill="none" stroke="#1C1B19" stroke-width="0.75" stroke-dasharray="2 2"/>
               <line x1="27" y1="22" x2="27" y2="4" stroke="#1C1B19" stroke-width="0.75"/>
             </svg>
@@ -1119,7 +464,6 @@
         `;
 
         const imgEl = el.querySelector('img');
-        imgEl.addEventListener('error', () => handleImageFallback(imgEl, item.src));
         if (imgEl.complete && imgEl.naturalWidth) {
           fitSheetToNaturalAspect(el, imgEl, item);
         } else {
@@ -1131,108 +475,67 @@
       });
     }
 
-    function shuffleDesk() {
-      renderDesk();
-    }
+    function shuffleDesk() { renderDesk(); }
 
     function attachSheetInteractions(el, item) {
-      let mode = null;
-      let activeCorner = null;
-      let startX = 0, startY = 0;
-      let startLeft = 0, startTop = 0, startW = 0, startH = 0, startAngle = 0;
-      let moved = false;
+      let mode = null, activeCorner = null, startX = 0, startY = 0;
+      let startLeft = 0, startTop = 0, startW = 0, startH = 0, startAngle = 0, moved = false;
 
-      const bringToFront = () => {
-        highestZ += 1;
-        el.style.zIndex = highestZ;
-      };
+      const bringToFront = () => { highestZ += 1; el.style.zIndex = highestZ; };
 
-      const rotateHandle = el.querySelector('.cad-rotate-stem');
-      rotateHandle.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        bringToFront();
-        mode = 'rotate';
-        moved = false;
-        el.classList.add('is-transforming', 'is-rotating');
+      el.querySelector('.cad-rotate-stem').addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault(); bringToFront();
+        mode = 'rotate'; moved = false; el.classList.add('is-transforming', 'is-rotating');
         const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
         startAngle = parseFloat(el.dataset.angle || 0);
-        const initialPointerAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
-        el.dataset.ptrStart = initialPointerAngle;
-        el.dataset.cx = cx;
-        el.dataset.cy = cy;
+        el.dataset.ptrStart = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+        el.dataset.cx = cx; el.dataset.cy = cy;
       });
 
       el.querySelectorAll('.cad-corner').forEach((corner) => {
         corner.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          bringToFront();
-          mode = 'resize';
-          activeCorner = corner.dataset.corner;
-          moved = false;
+          e.stopPropagation(); e.preventDefault(); bringToFront();
+          mode = 'resize'; activeCorner = corner.dataset.corner; moved = false;
           el.classList.add('is-transforming', 'is-resizing');
-          startX = e.clientX;
-          startY = e.clientY;
-          startLeft = parseFloat(el.style.left);
-          startTop = parseFloat(el.style.top);
-          startW = el.offsetWidth;
-          startH = el.offsetHeight;
+          startX = e.clientX; startY = e.clientY;
+          startLeft = parseFloat(el.style.left); startTop = parseFloat(el.style.top);
+          startW = el.offsetWidth; startH = el.offsetHeight;
         });
       });
 
       el.addEventListener('pointerdown', (e) => {
         if (mode) return;
-        bringToFront();
-        mode = 'drag';
-        moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
-        startLeft = parseFloat(el.style.left);
-        startTop = parseFloat(el.style.top);
+        bringToFront(); mode = 'drag'; moved = false;
+        startX = e.clientX; startY = e.clientY;
+        startLeft = parseFloat(el.style.left); startTop = parseFloat(el.style.top);
       });
 
       window.addEventListener('pointermove', (e) => {
         if (!mode) return;
-
         if (mode === 'drag') {
-          const dx = e.clientX - startX;
-          const dy = e.clientY - startY;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
           if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-          el.style.left = `${startLeft + dx}px`;
-          el.style.top = `${startTop + dy}px`;
+          el.style.left = `${startLeft + dx}px`; el.style.top = `${startTop + dy}px`;
         }
-
         if (mode === 'resize') {
           moved = true;
           const dx = e.clientX - startX;
           const aspect = parseFloat(el.dataset.aspect) || (startW / startH);
-
-          let deltaW = activeCorner.includes('e') ? dx : -dx;
-          let newW = Math.max(140, Math.min(760, startW + deltaW));
-          let newH = Math.round(newW / aspect);
-
-          let newLeft = startLeft;
-          let newTop = startTop;
-
+          const deltaW = activeCorner.includes('e') ? dx : -dx;
+          const newW = Math.max(140, Math.min(760, startW + deltaW));
+          const newH = Math.round(newW / aspect);
+          let newLeft = startLeft, newTop = startTop;
           if (activeCorner.includes('w')) newLeft = startLeft + (startW - newW);
           if (activeCorner.includes('n')) newTop = startTop + (startH - newH);
-
-          el.style.width = `${Math.round(newW)}px`;
-          el.style.height = `${newH}px`;
-          el.style.left = `${newLeft}px`;
-          el.style.top = `${newTop}px`;
-
+          el.style.width = `${Math.round(newW)}px`; el.style.height = `${newH}px`;
+          el.style.left = `${newLeft}px`; el.style.top = `${newTop}px`;
           el.querySelector('.dim-width-label').textContent = `W: ${Math.round(newW)} px`;
           el.querySelector('.dim-height-label').textContent = `H: ${newH} px`;
         }
-
         if (mode === 'rotate') {
           moved = true;
-          const cx = parseFloat(el.dataset.cx);
-          const cy = parseFloat(el.dataset.cy);
+          const cx = parseFloat(el.dataset.cx), cy = parseFloat(el.dataset.cy);
           const ptrStart = parseFloat(el.dataset.ptrStart);
           const currentPtr = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
           const nextAngle = (startAngle + (currentPtr - ptrStart)).toFixed(1);
@@ -1245,8 +548,7 @@
       window.addEventListener('pointerup', () => {
         if (!mode) return;
         const wasClick = mode === 'drag' && !moved;
-        mode = null;
-        activeCorner = null;
+        mode = null; activeCorner = null;
         el.classList.remove('is-transforming', 'is-resizing', 'is-rotating');
         if (wasClick) openFocusOverlay(item);
       });
@@ -1255,20 +557,13 @@
     function renderPuzzleIndex() {
       const grid = document.getElementById('puzzle-grid');
       grid.innerHTML = '';
-
       allSheets.forEach((item) => {
         const div = document.createElement('div');
         div.className = `puzzle-item type-${item.type} span-${item.span || 'sq'}`;
         const labelHtml = item.type === 'photo'
           ? `<div class="marker-title">${item.project.title}</div>`
           : `<div class="cad-title">${item.project.id} // ${item.project.title}</div>`;
-
-        div.innerHTML = `
-          <img src="${item.src}" alt="${item.project.title}" loading="lazy" />
-          ${labelHtml}
-        `;
-        const imgEl = div.querySelector('img');
-        imgEl.addEventListener('error', () => handleImageFallback(imgEl, item.src));
+        div.innerHTML = `<img src="${item.src}" alt="${item.project.title}" loading="lazy" />${labelHtml}`;
         div.onclick = () => openFocusOverlay(item);
         grid.appendChild(div);
       });
@@ -1277,11 +572,8 @@
     function renderProjectsArchive() {
       const filterBar = document.getElementById('filter-bar');
       const categories = ['ALL', ...new Set(STUDIO_CONFIG.projects.map(p => p.category))];
-
       filterBar.innerHTML = categories.map(cat => `
-        <button class="filter-btn ${activeFilter === cat ? 'active' : ''}" onclick="setProjectFilter('${cat}')">
-          ${cat}
-        </button>
+        <button class="filter-btn ${activeFilter === cat ? 'active' : ''}" onclick="setProjectFilter('${cat}')">${cat}</button>
       `).join('');
 
       const foldersGrid = document.getElementById('folders-grid');
@@ -1291,45 +583,25 @@
 
       foldersGrid.innerHTML = filtered.map(proj => `
         <article class="dossier-folder" onclick="openProjectFolder('${proj.id}')">
-          <div class="folder-tab">
-            <span>${proj.id}</span>
-            <span>·</span>
-            <span>${proj.year}</span>
-          </div>
+          <div class="folder-tab"><span>${proj.id}</span><span>·</span><span>${proj.year}</span></div>
           <div class="folder-body">
-            <div class="folder-thumb">
-              <img src="${proj.sheets[0].src}" alt="${proj.title}" loading="lazy" />
-            </div>
-            <div class="folder-meta-top">
-              <span>${proj.category} — ${proj.location}</span>
-              <span>${proj.sheets.length} SHEETS</span>
-            </div>
+            <div class="folder-thumb"><img src="${proj.sheets[0].src}" alt="${proj.title}" loading="lazy" /></div>
+            <div class="folder-meta-top"><span>${proj.category} — ${proj.location}</span><span>${proj.sheets.length} SHEETS</span></div>
             <h3 class="folder-title">${proj.title}</h3>
             <p class="folder-desc">${proj.summary}</p>
           </div>
         </article>
       `).join('');
-
-      foldersGrid.querySelectorAll('img').forEach(img => {
-        const orig = img.getAttribute('src');
-        img.addEventListener('error', () => handleImageFallback(img, orig));
-      });
     }
 
-    function setProjectFilter(cat) {
-      activeFilter = cat;
-      renderProjectsArchive();
-    }
+    function setProjectFilter(cat) { activeFilter = cat; renderProjectsArchive(); }
 
     function openFocusOverlay(item) {
       const backdrop = document.getElementById('focus-backdrop');
       const stage = document.getElementById('focus-stage');
       const card = document.getElementById('focus-card');
-
       card.innerHTML = `
-        <div class="focus-img-wrap">
-          <img src="${item.src}" alt="${item.caption}" />
-        </div>
+        <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
         <div class="focus-info-row">
           <div>
             <div class="focus-kicker">${item.project.id} · ${item.project.location} · ${item.project.year} — ${item.caption}</div>
@@ -1342,33 +614,21 @@
           </div>
         </div>
       `;
-
-      const imgEl = card.querySelector('img');
-      imgEl.addEventListener('error', () => handleImageFallback(imgEl, item.src));
-
       backdrop.style.display = 'block';
-      backdrop.style.pointerEvents = 'auto';
       stage.style.display = 'flex';
-      stage.style.pointerEvents = 'auto';
     }
 
     function closeFocusOverlay() {
-      const backdrop = document.getElementById('focus-backdrop');
-      const stage = document.getElementById('focus-stage');
-      backdrop.style.display = 'none';
-      backdrop.style.pointerEvents = 'none';
-      stage.style.display = 'none';
-      stage.style.pointerEvents = 'none';
+      document.getElementById('focus-backdrop').style.display = 'none';
+      document.getElementById('focus-stage').style.display = 'none';
     }
 
     function openProjectFolder(projectId) {
       closeFocusOverlay();
       const proj = STUDIO_CONFIG.projects.find(p => p.id === projectId);
       if (!proj) return;
-
       const modal = document.getElementById('folder-modal');
       const content = document.getElementById('folder-modal-content');
-
       const platesHtml = proj.sheets.map((sheet, idx) => `
         <figure class="plate-figure">
           <img src="${sheet.src}" alt="${sheet.caption}" loading="lazy" />
@@ -1384,14 +644,12 @@
           <span class="brand-name">${proj.id} // PROJECT DOSSIER</span>
           <button class="btn-close" onclick="closeProjectFolder()">← BACK TO STUDIO</button>
         </div>
-
         <div class="project-header-grid">
           <div>
             <div class="focus-kicker">${proj.category} · ${proj.status}</div>
             <h1 class="project-full-title">${proj.title}</h1>
             <p class="project-full-desc">${proj.summary}</p>
           </div>
-
           <div class="project-specs-table">
             <span class="spec-label">STUDIO</span><span class="spec-val">${proj.studio}</span>
             <span class="spec-label">ROLE</span><span class="spec-val">${proj.role}</span>
@@ -1401,33 +659,18 @@
             <span class="spec-label">STATUS</span><span class="spec-val">${proj.status}</span>
           </div>
         </div>
-
-        <div class="project-plates-list">
-          ${platesHtml}
-        </div>
+        <div class="project-plates-list">${platesHtml}</div>
       `;
-
-      content.querySelectorAll('img').forEach(img => {
-        const orig = img.getAttribute('src');
-        img.addEventListener('error', () => handleImageFallback(img, orig));
-      });
-
       modal.style.display = 'block';
       modal.scrollTop = 0;
     }
 
-    function closeProjectFolder() {
-      document.getElementById('folder-modal').style.display = 'none';
-    }
+    function closeProjectFolder() { document.getElementById('folder-modal').style.display = 'none'; }
 
     function openStudioModal() {
       const modal = document.getElementById('studio-modal');
       const sheet = document.getElementById('studio-sheet-content');
-
-      const linksHtml = STUDIO_CONFIG.socials.map(s => `
-        <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>
-      `).join('');
-
+      const linksHtml = STUDIO_CONFIG.socials.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`).join('');
       sheet.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span class="brand-name">${STUDIO_CONFIG.studioName}</span>
@@ -1437,20 +680,13 @@
         <p class="studio-bio">${STUDIO_CONFIG.bio}</p>
         <div class="studio-links">${linksHtml}</div>
       `;
-
       modal.style.display = 'flex';
     }
 
-    function closeStudioModal() {
-      document.getElementById('studio-modal').style.display = 'none';
-    }
+    function closeStudioModal() { document.getElementById('studio-modal').style.display = 'none'; }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeFocusOverlay();
-        closeProjectFolder();
-        closeStudioModal();
-      }
+      if (e.key === 'Escape') { closeFocusOverlay(); closeProjectFolder(); closeStudioModal(); }
     });
 
     buildSheetList();

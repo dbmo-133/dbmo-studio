@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>dbmo.studio — Architecture & Spatial Practice</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +31,7 @@
       color: var(--ink);
       font-family: var(--font-sans);
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     body::before {
@@ -44,10 +45,11 @@
     }
 
     header {
-      position: fixed; top: 0; left: 0; right: 0; height: 58px; padding: 0 28px;
+      position: fixed; top: 0; left: 0; right: 0; min-height: 58px; padding: 10px 28px;
       display: flex; align-items: center; justify-content: space-between; z-index: 500;
-      background: linear-gradient(to bottom, rgba(243, 239, 230, 0.94) 65%, rgba(243, 239, 230, 0));
+      background: linear-gradient(to bottom, rgba(243, 239, 230, 0.96) 72%, rgba(243, 239, 230, 0));
       pointer-events: none;
+      gap: 10px;
     }
 
     .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 12px; cursor: pointer; }
@@ -55,8 +57,8 @@
     .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase; }
 
     nav.main-nav {
-      pointer-events: auto; display: flex; align-items: center; gap: 6px;
-      background: rgba(250, 248, 243, 0.88); border: 0.75px solid var(--ink-faint); padding: 4px;
+      pointer-events: auto; display: flex; align-items: center; gap: 4px;
+      background: rgba(250, 248, 243, 0.92); border: 0.75px solid var(--ink-faint); padding: 4px;
     }
 
     .nav-btn {
@@ -66,12 +68,12 @@
     .nav-btn:hover { color: var(--ink); }
     .nav-btn.active { background: var(--ink); color: var(--paper-bg); }
 
-    .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
 
     /* Minimal Marker & Eraser Toolbar */
     .desk-tools {
       display: flex; align-items: center; gap: 2px;
-      background: rgba(250, 248, 243, 0.88); border: 0.75px solid var(--ink-faint); padding: 3px;
+      background: rgba(250, 248, 243, 0.92); border: 0.75px solid var(--ink-faint); padding: 3px;
     }
 
     .tool-btn {
@@ -83,27 +85,26 @@
     .tool-btn.active { background: var(--ink); color: var(--paper-bg); }
     .tool-btn.active svg { stroke: var(--paper-bg); }
 
-    .marker-dot {
-      width: 9px; height: 9px; border-radius: 50%; display: block;
-    }
+    .marker-dot { width: 9px; height: 9px; border-radius: 50%; display: block; }
     .marker-dot.black { background: #1C1B19; }
     .marker-dot.red { background: #B82924; }
     .tool-btn.active .marker-dot.black { box-shadow: 0 0 0 1.5px var(--paper-bg); }
     .tool-btn.active .marker-dot.red { box-shadow: 0 0 0 1.5px var(--paper-bg); }
 
     .action-link {
-      background: none; border: 0.75px solid var(--ink-faint); padding: 6px 11px;
+      background: rgba(250, 248, 243, 0.75); border: 0.75px solid var(--ink-faint); padding: 6px 11px;
       font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink); cursor: pointer;
+      white-space: nowrap;
     }
     .action-link:hover { border-color: var(--ink); background: rgba(28, 27, 25, 0.05); }
 
     .desk-hint {
-      position: fixed; bottom: 16px; left: 28px; right: 28px;
+      position: fixed; bottom: 14px; left: 28px; right: 28px;
       display: flex; justify-content: space-between; font-family: var(--font-mono);
       font-size: 10px; color: var(--ink-muted); pointer-events: none; z-index: 400;
     }
 
-    #view-desk { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
+    #view-desk { position: fixed; inset: 0; z-index: 10; overflow: hidden; touch-action: none; }
 
     /* Freehand Marker Canvas Layer */
     #marker-canvas {
@@ -116,6 +117,7 @@
     #empty-desk-reload {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       z-index: 150; display: none; flex-direction: column; align-items: center; gap: 12px;
+      text-align: center; padding: 0 20px;
     }
     .reload-desk-btn {
       background: var(--photo-mount); border: 0.75px solid var(--ink);
@@ -130,7 +132,8 @@
 
     .sheet {
       position: absolute; cursor: grab; transform-origin: center center; overflow: visible;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      touch-action: none;
+      transition: opacity 0.2s ease;
     }
     .sheet:active { cursor: grabbing; }
 
@@ -141,13 +144,13 @@
     .sheet:hover .sheet-body { transform: translateY(-2px); }
 
     .sheet.type-photo .sheet-body {
-      background: var(--photo-mount); padding: 10px 10px 30px 10px;
+      background: var(--photo-mount); padding: 8px 8px 26px 8px;
       box-shadow: 0 2px 6px rgba(28, 27, 25, 0.14), 0 10px 22px -6px rgba(28, 27, 25, 0.2), 0 0 0 0.75px rgba(28, 27, 25, 0.14);
       clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
     }
 
     .sheet.type-doc .sheet-body {
-      background: var(--vellum-sheet); padding: 8px 8px 20px 8px;
+      background: var(--vellum-sheet); padding: 7px 7px 18px 7px;
       box-shadow: 0 2px 6px rgba(28, 27, 25, 0.12), 0 8px 18px -6px rgba(28, 27, 25, 0.17), 0 0 0 0.75px rgba(28, 27, 25, 0.18);
       clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
     }
@@ -163,60 +166,63 @@
     .sheet.type-doc img { mix-blend-mode: multiply; }
 
     .marker-title {
-      position: absolute; bottom: 5px; left: 12px; right: 12px;
-      font-family: var(--font-marker); font-size: 16px; font-weight: 700; color: #1A1918;
+      position: absolute; bottom: 4px; left: 10px; right: 10px;
+      font-family: var(--font-marker); font-size: 15px; font-weight: 700; color: #1A1918;
       transform: rotate(-0.6deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
     .cad-title {
-      position: absolute; bottom: 4px; left: 9px; right: 9px;
-      font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase;
-      letter-spacing: 0.09em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+      position: absolute; bottom: 3px; left: 8px; right: 8px;
+      font-family: var(--font-mono); font-size: 8px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
     /* CAD Drafting Controls */
     .cad-controls {
       position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; z-index: 30;
     }
-    .sheet:hover .cad-controls, .sheet.is-transforming .cad-controls { opacity: 1; }
+    .sheet:hover .cad-controls,
+    .sheet.is-active-touch .cad-controls,
+    .sheet.is-transforming .cad-controls { opacity: 1; }
+
     .cad-controls::before {
       content: ""; position: absolute; inset: -3px; border: 0.75px dashed rgba(28, 27, 25, 0.35); pointer-events: none;
     }
 
     .cad-close-btn {
-      position: absolute; top: -22px; left: -3px; height: 18px; padding: 0 6px;
+      position: absolute; top: -22px; left: -3px; height: 20px; min-width: 20px; padding: 0 6px;
       background: var(--paper-bg); border: 0.75px solid var(--ink);
-      font-family: var(--font-mono); font-size: 10px; line-height: 16px;
+      font-family: var(--font-mono); font-size: 11px; line-height: 18px;
       color: var(--ink); cursor: pointer; pointer-events: auto; z-index: 42;
       display: flex; align-items: center; justify-content: center;
     }
     .cad-close-btn:hover { background: var(--ink); color: var(--paper-bg); }
 
-    .cad-corner { position: absolute; width: 18px; height: 18px; pointer-events: auto; z-index: 35; }
+    .cad-corner { position: absolute; width: 22px; height: 22px; pointer-events: auto; z-index: 35; touch-action: none; }
     .cad-corner::before, .cad-corner::after { content: ""; position: absolute; background: var(--ink); }
-    .cad-corner[data-corner="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
-    .cad-corner[data-corner="nw"]::before { top: 6px; left: 0; width: 12px; height: 1px; }
-    .cad-corner[data-corner="nw"]::after { top: 0; left: 6px; width: 1px; height: 12px; }
-    .cad-corner[data-corner="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
-    .cad-corner[data-corner="ne"]::before { top: 6px; right: 0; width: 12px; height: 1px; }
-    .cad-corner[data-corner="ne"]::after { top: 0; right: 6px; width: 1px; height: 12px; }
-    .cad-corner[data-corner="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
-    .cad-corner[data-corner="sw"]::before { bottom: 6px; left: 0; width: 12px; height: 1px; }
-    .cad-corner[data-corner="sw"]::after { bottom: 0; left: 6px; width: 1px; height: 12px; }
-    .cad-corner[data-corner="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
-    .cad-corner[data-corner="se"]::before { bottom: 6px; right: 0; width: 12px; height: 1px; }
-    .cad-corner[data-corner="se"]::after { bottom: 0; right: 6px; width: 1px; height: 12px; }
+    .cad-corner[data-corner="nw"] { top: -7px; left: -7px; cursor: nwse-resize; }
+    .cad-corner[data-corner="nw"]::before { top: 7px; left: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="nw"]::after { top: 0; left: 7px; width: 1px; height: 12px; }
+    .cad-corner[data-corner="ne"] { top: -7px; right: -7px; cursor: nesw-resize; }
+    .cad-corner[data-corner="ne"]::before { top: 7px; right: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="ne"]::after { top: 0; right: 7px; width: 1px; height: 12px; }
+    .cad-corner[data-corner="sw"] { bottom: -7px; left: -7px; cursor: nesw-resize; }
+    .cad-corner[data-corner="sw"]::before { bottom: 7px; left: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="sw"]::after { bottom: 0; left: 7px; width: 1px; height: 12px; }
+    .cad-corner[data-corner="se"] { bottom: -7px; right: -7px; cursor: nwse-resize; }
+    .cad-corner[data-corner="se"]::before { bottom: 7px; right: 0; width: 12px; height: 1px; }
+    .cad-corner[data-corner="se"]::after { bottom: 0; right: 7px; width: 1px; height: 12px; }
 
     .cad-rotate-stem {
-      position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
-      width: 24px; height: 26px; pointer-events: auto; cursor: grab;
+      position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+      width: 28px; height: 28px; pointer-events: auto; cursor: grab; touch-action: none;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end; z-index: 40;
     }
     .cad-rotate-cross {
-      width: 10px; height: 10px; position: relative; transform: rotate(45deg);
+      width: 11px; height: 11px; position: relative; transform: rotate(45deg);
       border: 0.75px solid var(--ink); background: var(--paper-bg);
     }
-    .cad-rotate-line { width: 0.75px; height: 13px; background: var(--ink); }
+    .cad-rotate-line { width: 0.75px; height: 14px; background: var(--ink); }
 
     .cad-dim-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 45; }
     .sheet.is-resizing .cad-dim-overlay { opacity: 1; }
@@ -244,7 +250,7 @@
     }
 
     /* INDEX VIEW */
-    #view-index { position: fixed; inset: 0; padding: 76px 28px 48px 28px; overflow-y: auto; z-index: 20; display: none; }
+    #view-index { position: fixed; inset: 0; padding: 76px 28px 48px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
     .puzzle-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       grid-auto-rows: 145px; grid-auto-flow: dense; gap: 16px; max-width: 1440px; margin: 0 auto;
@@ -262,7 +268,7 @@
     .puzzle-item .cad-title { bottom: 3px; left: 7px; font-size: 8px; }
 
     /* PROJECTS VIEW */
-    #view-projects { position: fixed; inset: 0; padding: 82px 28px 56px 28px; overflow-y: auto; z-index: 20; display: none; }
+    #view-projects { position: fixed; inset: 0; padding: 82px 28px 56px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
     .projects-container { max-width: 1240px; margin: 0 auto; }
     .filter-bar { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
     .filter-btn {
@@ -270,7 +276,7 @@
       font-size: 10.5px; padding: 6px 12px; color: var(--ink-muted); cursor: pointer;
     }
     .filter-btn.active, .filter-btn:hover { border-color: var(--ink); color: var(--ink); background: rgba(28, 27, 25, 0.05); }
-    .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 28px; }
+    .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
     .dossier-folder { cursor: pointer; position: relative; padding-top: 20px; transition: transform 0.25s ease; }
     .dossier-folder:hover { transform: translateY(-4px); }
     .folder-tab {
@@ -287,10 +293,10 @@
 
     /* OVERLAYS */
     #focus-backdrop { position: fixed; inset: 0; background: rgba(243, 239, 230, 0.84); backdrop-filter: blur(5px); z-index: 800; display: none; }
-    #focus-stage { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; padding: 40px 24px; }
-    .focus-card { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 720px; width: 100%; padding: 18px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24); }
-    .focus-img-wrap { width: 100%; max-height: 54vh; overflow: hidden; background: #EAE5D9; margin-bottom: 16px; border: 0.5px solid var(--ink-faint); }
-    .focus-img-wrap img { width: 100%; height: 100%; max-height: 54vh; object-fit: contain; display: block; }
+    #focus-stage { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; padding: 24px 16px; }
+    .focus-card { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 720px; width: 100%; padding: 16px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24); max-height: 90vh; overflow-y: auto; }
+    .focus-img-wrap { width: 100%; max-height: 48vh; overflow: hidden; background: #EAE5D9; margin-bottom: 14px; border: 0.5px solid var(--ink-faint); }
+    .focus-img-wrap img { width: 100%; height: 100%; max-height: 48vh; object-fit: contain; display: block; }
     .focus-info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     .focus-kicker { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
     .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
@@ -300,27 +306,90 @@
     .btn-primary { background: var(--ink); color: var(--paper-bg); border: none; font-family: var(--font-mono); font-size: 11px; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
     .btn-close { background: transparent; border: 0.75px solid var(--ink-faint); font-family: var(--font-mono); font-size: 10px; padding: 5px 10px; cursor: pointer; color: var(--ink); }
 
-    #folder-modal { position: fixed; inset: 0; z-index: 1100; background: var(--paper-bg); overflow-y: auto; display: none; padding: 32px 28px 80px 28px; }
+    #folder-modal { position: fixed; inset: 0; z-index: 1100; background: var(--paper-bg); overflow-y: auto; display: none; padding: 24px 20px 80px 20px; -webkit-overflow-scrolling: touch; }
     .folder-modal-inner { max-width: 1120px; margin: 0 auto; }
-    .modal-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 0.75px solid var(--ink-faint); margin-bottom: 32px; position: sticky; top: 0; background: var(--paper-bg); z-index: 10; }
-    .project-header-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; margin-bottom: 42px; padding-bottom: 28px; border-bottom: 0.75px solid var(--ink-faint); }
-    @media (max-width: 768px) { .project-header-grid { grid-template-columns: 1fr; } }
-    .project-full-title { font-size: 28px; font-weight: 500; margin: 6px 0 14px 0; }
-    .project-full-desc { font-size: 14.5px; line-height: 1.7; color: var(--ink-muted); }
-    .project-specs-table { display: grid; grid-template-columns: 115px 1fr; row-gap: 10px; font-family: var(--font-mono); font-size: 11px; align-content: start; border-left: 0.75px solid var(--ink-faint); padding-left: 20px; }
+    .modal-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 0.75px solid var(--ink-faint); margin-bottom: 24px; position: sticky; top: 0; background: var(--paper-bg); z-index: 10; }
+    .project-header-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 0.75px solid var(--ink-faint); }
+    .project-full-title { font-size: 26px; font-weight: 500; margin: 6px 0 12px 0; }
+    .project-full-desc { font-size: 14px; line-height: 1.7; color: var(--ink-muted); }
+    .project-specs-table { display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-family: var(--font-mono); font-size: 11px; align-content: start; border-left: 0.75px solid var(--ink-faint); padding-left: 20px; }
     .spec-label { color: var(--ink-muted); }
     .spec-val { color: var(--ink); line-height: 1.45; }
-    .project-plates-list { display: flex; flex-direction: column; gap: 44px; }
-    .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 16px; }
-    .plate-figure img { width: 100%; max-height: 78vh; object-fit: contain; display: block; background: #ECE8DE; }
-    .plate-caption { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .project-plates-list { display: flex; flex-direction: column; gap: 36px; }
+    .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 12px; }
+    .plate-figure img { width: 100%; max-height: 76vh; object-fit: contain; display: block; background: #ECE8DE; }
+    .plate-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
 
-    #studio-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(243, 239, 230, 0.92); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px; }
-    .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 32px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2); }
-    .studio-bio { font-size: 14.5px; line-height: 1.75; color: var(--ink); margin: 18px 0 24px 0; }
-    .studio-links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 18px; border-top: 0.75px solid var(--ink-faint); }
-    .studio-links a { font-family: var(--font-mono); font-size: 11px; color: var(--ink); text-decoration: none; border: 0.75px solid var(--ink-faint); padding: 8px 12px; }
+    #studio-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(243, 239, 230, 0.92); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 26px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2); }
+    .studio-bio { font-size: 14px; line-height: 1.75; color: var(--ink); margin: 16px 0 22px 0; }
+    .studio-links { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 0.75px solid var(--ink-faint); }
+    .studio-links a { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); text-decoration: none; border: 0.75px solid var(--ink-faint); padding: 8px 12px; }
     .studio-links a:hover { background: var(--ink); color: var(--paper-bg); }
+
+    /* ============================================================================
+       RESPONSIVE MOBILE & ORIENTATION ADAPTATION
+       ============================================================================ */
+    @media (max-width: 820px) {
+      header {
+        padding: 8px 14px;
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+      .brand { order: 1; }
+      .brand-sub { display: none; }
+      .header-actions { order: 2; gap: 6px; }
+      nav.main-nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-btn {
+        flex: 1;
+        text-align: center;
+        padding: 5px 6px;
+        font-size: 10px;
+      }
+      .action-link { padding: 5px 8px; font-size: 9.5px; }
+      .tool-btn { width: 24px; height: 22px; }
+      .desk-hint {
+        left: 14px; right: 14px; bottom: 10px;
+        font-size: 9px;
+      }
+      .desk-hint span:last-child { display: none; }
+
+      #view-index { padding: 96px 14px 36px 14px; }
+      .puzzle-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 130px;
+        gap: 10px;
+      }
+
+      #view-projects { padding: 98px 14px 44px 14px; }
+      .folders-grid { grid-template-columns: 1fr; gap: 22px; }
+
+      .focus-info-row { flex-direction: column; }
+      .focus-actions { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; }
+
+      .project-header-grid { grid-template-columns: 1fr; gap: 20px; }
+      .project-specs-table { border-left: none; border-top: 0.75px solid var(--ink-faint); padding-left: 0; padding-top: 16px; }
+      .plate-caption { flex-direction: column; gap: 4px; }
+    }
+
+    /* Compact Landscape Mode on Mobile Devices */
+    @media (max-height: 500px) and (orientation: landscape) {
+      header {
+        padding: 6px 16px;
+        flex-wrap: nowrap;
+      }
+      .brand { order: 1; }
+      .brand-sub { display: none; }
+      nav.main-nav { order: 2; width: auto; }
+      .nav-btn { padding: 4px 10px; font-size: 10px; }
+      .header-actions { order: 3; }
+      .desk-hint { bottom: 8px; font-size: 8.5px; }
+      #view-index, #view-projects { padding-top: 62px; }
+    }
   </style>
 </head>
 <body>
@@ -338,7 +407,6 @@
     </nav>
 
     <div class="header-actions">
-      <!-- Minimal Marker & Eraser Toolbar (Desk View) -->
       <div class="desk-tools" id="desk-tools" title="Drafting Desk Tools">
         <button class="tool-btn active" id="tool-select" onclick="setDeskTool('select')" title="Select & Move Sheets [ESC]">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -365,10 +433,8 @@
 
   <main id="view-desk"></main>
 
-  <!-- Freehand Marker Sketch Layer -->
   <canvas id="marker-canvas"></canvas>
 
-  <!-- Reload Prompt When All Sheets Are Closed -->
   <div id="empty-desk-reload">
     <button class="reload-desk-btn" onclick="renderDesk()">RELOAD PROJECTS</button>
     <span class="reload-desk-sub">DESK CLEARED · CLICK TO DEAL NEW SHEETS</span>
@@ -404,8 +470,6 @@
   </div>
 
   <script>
-    const DESK_MAX_SHEETS = 12;
-
     const STUDIO_CONFIG = {
       studioName: "dbmo.studio",
       tagline: "Architecture, Interior Architecture & Spatial Visualization",
@@ -507,6 +571,65 @@
     let activeFilter = 'ALL';
     let allSheets = [];
     let currentTool = 'select';
+    let lastOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
+
+    /* ============================================================================
+       VIEWPORT & ORIENTATION METRICS (DESKTOP / MOBILE PORTRAIT / MOBILE LANDSCAPE)
+       ============================================================================ */
+    function getDeskMetrics() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortrait = vh > vw;
+      const isMobile = vw <= 820 || vh <= 500;
+
+      if (!isMobile) {
+        return {
+          vw, vh, isMobile: false, isPortrait,
+          maxSheets: 12,
+          baseArea: 66000,
+          maxW: Math.min(430, vw * 0.40),
+          maxH: Math.min(390, vh * 0.45),
+          minResizeW: 140,
+          maxResizeW: 760,
+          padLeft: Math.max(40, vw * 0.07),
+          padRight: Math.max(40, vw * 0.07),
+          padTop: 90,
+          padBottom: 68
+        };
+      }
+
+      if (isPortrait) {
+        // Mobile Portrait: vertical column distribution, proportional width for narrow screens
+        return {
+          vw, vh, isMobile: true, isPortrait: true,
+          maxSheets: 7,
+          baseArea: Math.max(18500, vw * vh * 0.068),
+          maxW: vw * 0.56,
+          maxH: vh * 0.30,
+          minResizeW: 95,
+          maxResizeW: vw * 0.88,
+          padLeft: 16,
+          padRight: 16,
+          padTop: 106,
+          padBottom: 52
+        };
+      } else {
+        // Mobile Landscape: horizontal spread, compact header clearance
+        return {
+          vw, vh, isMobile: true, isPortrait: false,
+          maxSheets: 8,
+          baseArea: Math.max(19500, vw * vh * 0.075),
+          maxW: vw * 0.34,
+          maxH: vh * 0.46,
+          minResizeW: 95,
+          maxResizeW: vw * 0.65,
+          padLeft: 24,
+          padRight: 24,
+          padTop: 64,
+          padBottom: 42
+        };
+      }
+    }
 
     /* ============================================================================
        MARKER & ERASER CANVAS ENGINE
@@ -527,7 +650,6 @@
       markerCanvas.height = window.innerHeight;
       ctx.drawImage(temp, 0, 0);
     }
-    window.addEventListener('resize', resizeMarkerCanvas);
     resizeMarkerCanvas();
 
     function clearMarkerCanvas() {
@@ -663,25 +785,35 @@
       reloadBox.style.display = (isDeskVisible && remaining === 0) ? 'flex' : 'none';
     }
 
-    function fitSheetToNaturalAspect(el, img, item) {
+    function fitSheetToNaturalAspect(el, img, item, m) {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const padX = item.type === 'photo' ? 20 : 16;
-      const padY = item.type === 'photo' ? 40 : 28;
-      const baseArea = 64000 + (Math.random() * 14000);
+      const padX = item.type === 'photo' ? 16 : 14;
+      const padY = item.type === 'photo' ? 34 : 25;
+      const variedArea = m.baseArea * (0.9 + Math.random() * 0.22);
       const ratio = img.naturalWidth / img.naturalHeight;
-      let innerW = Math.sqrt(baseArea * ratio);
+
+      let innerW = Math.sqrt(variedArea * ratio);
       let innerH = innerW / ratio;
-      const maxInnerW = Math.min(430, window.innerWidth * 0.42);
-      const maxInnerH = Math.min(390, window.innerHeight * 0.46);
-      if (innerW > maxInnerW) { innerW = maxInnerW; innerH = innerW / ratio; }
-      if (innerH > maxInnerH) { innerH = maxInnerH; innerW = innerH * ratio; }
+
+      if (innerW > m.maxW) { innerW = m.maxW; innerH = innerW / ratio; }
+      if (innerH > m.maxH) { innerH = m.maxH; innerW = innerH * ratio; }
+
       const finalW = Math.round(innerW + padX);
       const finalH = Math.round(innerH + padY);
+
       el.style.width = `${finalW}px`;
       el.style.height = `${finalH}px`;
       el.dataset.aspect = (finalW / finalH).toFixed(4);
       el.querySelector('.dim-width-label').textContent = `W: ${finalW} px`;
       el.querySelector('.dim-height-label').textContent = `H: ${finalH} px`;
+
+      // Clamp position inside current viewport bounds after natural resize
+      const maxLeft = Math.max(m.padLeft, m.vw - finalW - m.padRight);
+      const maxTop = Math.max(m.padTop, m.vh - finalH - m.padBottom);
+      const curLeft = parseFloat(el.style.left);
+      const curTop = parseFloat(el.style.top);
+      el.style.left = `${Math.min(Math.max(m.padLeft, curLeft), maxLeft)}px`;
+      el.style.top = `${Math.min(Math.max(m.padTop, curTop), maxTop)}px`;
     }
 
     function renderDesk() {
@@ -689,26 +821,40 @@
       desk.innerHTML = '';
       document.getElementById('empty-desk-reload').style.display = 'none';
 
-      const vw = Math.max(window.innerWidth, 800);
-      const vh = Math.max(window.innerHeight, 600);
-      const deskSelection = getRandomDeskSubset(DESK_MAX_SHEETS);
+      const m = getDeskMetrics();
+      const deskSelection = getRandomDeskSubset(m.maxSheets);
+      const total = deskSelection.length;
 
       deskSelection.forEach((item, i) => {
         const el = document.createElement('div');
         el.className = `sheet type-${item.type}`;
-        const w = 270, h = 230;
-        const marginX = Math.max(40, vw * 0.08);
-        const marginY = 95;
-        const maxLeft = Math.max(marginX + 20, vw - w - marginX);
-        const maxTop = Math.max(marginY + 20, vh - h - 75);
-        const left = marginX + Math.random() * (maxLeft - marginX);
-        const top = marginY + Math.random() * (maxTop - marginY);
-        const angle = (Math.random() * 18 - 9).toFixed(1);
+        const w = m.isMobile ? 165 : 270;
+        const h = m.isMobile ? 145 : 230;
+
+        const availW = Math.max(40, m.vw - w - m.padLeft - m.padRight);
+        const availH = Math.max(40, m.vh - h - m.padTop - m.padBottom);
+
+        // Balanced distribution: vertical progression in portrait, horizontal spread in landscape
+        let left, top;
+        if (m.isPortrait) {
+          const bandY = (i / Math.max(1, total - 1)) * availH;
+          const jitterY = (Math.random() - 0.5) * (availH * 0.25);
+          top = m.padTop + Math.min(Math.max(0, bandY + jitterY), availH);
+          left = m.padLeft + Math.random() * availW;
+        } else {
+          const bandX = (i / Math.max(1, total - 1)) * availW;
+          const jitterX = (Math.random() - 0.5) * (availW * 0.25);
+          left = m.padLeft + Math.min(Math.max(0, bandX + jitterX), availW);
+          top = m.padTop + Math.random() * availH;
+        }
+
+        const maxTilt = m.isMobile ? 6 : 9;
+        const angle = (Math.random() * (maxTilt * 2) - maxTilt).toFixed(1);
 
         el.style.width = `${w}px`;
         el.style.height = `${h}px`;
-        el.style.left = `${left}px`;
-        el.style.top = `${top}px`;
+        el.style.left = `${Math.round(left)}px`;
+        el.style.top = `${Math.round(top)}px`;
         el.style.zIndex = 20 + i;
         el.dataset.angle = angle;
         el.style.transform = `rotate(${angle}deg)`;
@@ -767,9 +913,9 @@
 
         const imgEl = el.querySelector('img');
         if (imgEl.complete && imgEl.naturalWidth) {
-          fitSheetToNaturalAspect(el, imgEl, item);
+          fitSheetToNaturalAspect(el, imgEl, item, m);
         } else {
-          imgEl.addEventListener('load', () => fitSheetToNaturalAspect(el, imgEl, item));
+          imgEl.addEventListener('load', () => fitSheetToNaturalAspect(el, imgEl, item, m));
         }
 
         attachSheetInteractions(el, item);
@@ -786,7 +932,12 @@
       let mode = null, activeCorner = null, startX = 0, startY = 0;
       let startLeft = 0, startTop = 0, startW = 0, startH = 0, startAngle = 0, moved = false;
 
-      const bringToFront = () => { highestZ += 1; el.style.zIndex = highestZ; };
+      const bringToFront = () => {
+        highestZ += 1;
+        el.style.zIndex = highestZ;
+        document.querySelectorAll('.sheet.is-active-touch').forEach(s => s.classList.remove('is-active-touch'));
+        el.classList.add('is-active-touch');
+      };
 
       el.querySelector('.cad-rotate-stem').addEventListener('pointerdown', (e) => {
         e.stopPropagation(); e.preventDefault(); bringToFront();
@@ -820,15 +971,16 @@
         if (!mode) return;
         if (mode === 'drag') {
           const dx = e.clientX - startX, dy = e.clientY - startY;
-          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
           el.style.left = `${startLeft + dx}px`; el.style.top = `${startTop + dy}px`;
         }
         if (mode === 'resize') {
           moved = true;
+          const m = getDeskMetrics();
           const dx = e.clientX - startX;
           const aspect = parseFloat(el.dataset.aspect) || (startW / startH);
           const deltaW = activeCorner.includes('e') ? dx : -dx;
-          const newW = Math.max(140, Math.min(760, startW + deltaW));
+          const newW = Math.max(m.minResizeW, Math.min(m.maxResizeW, startW + deltaW));
           const newH = Math.round(newW / aspect);
           let newLeft = startLeft, newTop = startTop;
           if (activeCorner.includes('w')) newLeft = startLeft + (startW - newW);
@@ -992,6 +1144,24 @@
     }
 
     function closeStudioModal() { document.getElementById('studio-modal').style.display = 'none'; }
+
+    // Automatically re-layout Desk when rotating phone between Portrait and Landscape
+    let orientationTimer = null;
+    function handleOrientationOrResize() {
+      resizeMarkerCanvas();
+      const currentOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
+      if (currentOrientation !== lastOrientation) {
+        lastOrientation = currentOrientation;
+        clearTimeout(orientationTimer);
+        orientationTimer = setTimeout(() => {
+          if (document.getElementById('view-desk').style.display !== 'none') {
+            renderDesk();
+          }
+        }, 180);
+      }
+    }
+    window.addEventListener('resize', handleOrientationOrResize);
+    window.addEventListener('orientationchange', handleOrientationOrResize);
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

@@ -183,7 +183,6 @@
       content: ""; position: absolute; inset: -3px; border: 0.75px dashed rgba(28, 27, 25, 0.35); pointer-events: none;
     }
 
-    /* Close / Dismiss Sheet Button (Top-Left CAD Tab) */
     .cad-close-btn {
       position: absolute; top: -22px; left: -3px; height: 18px; padding: 0 6px;
       background: var(--paper-bg); border: 0.75px solid var(--ink);
@@ -405,7 +404,7 @@
   </div>
 
   <script>
-    const DESK_MAX_SHEETS = 10;
+    const DESK_MAX_SHEETS = 12;
 
     const STUDIO_CONFIG = {
       studioName: "dbmo.studio",
@@ -469,6 +468,36 @@
             { type: "photo", caption: "08 — First Floor Living Space — Photo: Deed Studio", span: "large", src: "images/project-02/photo-08.jpg" },
             { type: "doc", caption: "04 — Spatial Organization & Central Courtyard Diagram", span: "sq", src: "images/project-02/doc-04.jpg" },
             { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-09.jpg" }
+          ]
+        },
+        {
+          id: "PRJ-03",
+          title: "Entrepreneurship Prestige Club",
+          category: "STARTUP / EDUCATIONAL & COMMERCIAL",
+          studioLabel: "STUDIO",
+          studio: "Shift Process Practice",
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Saadat Abad, Tehran, Iran",
+          year: "2017",
+          area: "2,100 m²",
+          status: "Renovation Concept",
+          summary: "A 2,100 m² adaptive reuse and renovation concept in Saadat Abad, Tehran, transforming an existing structure into a collaborative entrepreneurship, educational, and commercial hub—anchored by an interior mirrored glass facade that visually doubles the spatial volume and fosters visual connectivity across levels.",
+          sheets: [
+            { type: "doc", caption: "01 — Architectural Concept Animation (Loop)", span: "large", src: "images/project-03/doc-01.gif" },
+            { type: "photo", caption: "01 — Exterior Street View — North Facade", span: "large", src: "images/project-03/photo-01.jpg" },
+            { type: "photo", caption: "02 — Second Floor Collaborative Interior", span: "wide", src: "images/project-03/photo-02.jpg" },
+            { type: "doc", caption: "02 — Isometric Spatial Organization", span: "tall", src: "images/project-03/doc-02.jpg" },
+            { type: "photo", caption: "03 — Second Floor Workspace & Lounge", span: "sq", src: "images/project-03/photo-03.jpg" },
+            { type: "doc", caption: "03 — Interior Mirrored Glass Facade Reflection Diagram", span: "wide", src: "images/project-03/doc-03.jpg" },
+            { type: "photo", caption: "04 — Architectural Cross Section", span: "wide", src: "images/project-03/photo-04.jpg" },
+            { type: "photo", caption: "05 — Roof Terrace & Outdoor Gathering Deck", span: "sq", src: "images/project-03/photo-05.jpg" },
+            { type: "photo", caption: "06 — Interior Mezzanine Balconies", span: "tall", src: "images/project-03/photo-06.jpg" },
+            { type: "photo", caption: "07 — Aerial Perspective Overview", span: "large", src: "images/project-03/photo-07.jpg" },
+            { type: "doc", caption: "04 — Second Floor Architectural Plan", span: "wide", src: "images/project-03/doc-04.jpg" },
+            { type: "photo", caption: "08 — Third Floor Studio & Seminar Space", span: "sq", src: "images/project-03/photo-08.jpg" },
+            { type: "photo", caption: "09 — Third Floor Interior Study", span: "wide", src: "images/project-03/photo-09.jpg" },
+            { type: "doc", caption: "05 — Roof Level Architectural Plan", span: "sq", src: "images/project-03/doc-05.jpg" },
+            { type: "photo", caption: "10 — Second Floor Gallery & Circulation", span: "sq", src: "images/project-03/photo-10.jpg" }
           ]
         }
       ]
@@ -721,7 +750,6 @@
           </div>
         `;
 
-        // Close button handler
         const closeBtn = el.querySelector('.cad-close-btn');
         closeBtn.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
@@ -858,17 +886,20 @@
         ? STUDIO_CONFIG.projects
         : STUDIO_CONFIG.projects.filter(p => p.category === activeFilter);
 
-      foldersGrid.innerHTML = filtered.map(proj => `
-        <article class="dossier-folder" onclick="openProjectFolder('${proj.id}')">
-          <div class="folder-tab"><span>${proj.id}</span><span>·</span><span>${proj.year}</span></div>
-          <div class="folder-body">
-            <div class="folder-thumb"><img src="${proj.sheets[0].src}" alt="${proj.title}" loading="lazy" /></div>
-            <div class="folder-meta-top"><span>${proj.category} — ${proj.location}</span><span>${proj.sheets.length} SHEETS</span></div>
-            <h3 class="folder-title">${proj.title}</h3>
-            <p class="folder-desc">${proj.summary}</p>
-          </div>
-        </article>
-      `).join('');
+      foldersGrid.innerHTML = filtered.map(proj => {
+        const thumbSheet = proj.sheets.find(s => !s.src.endsWith('.gif')) || proj.sheets[0];
+        return `
+          <article class="dossier-folder" onclick="openProjectFolder('${proj.id}')">
+            <div class="folder-tab"><span>${proj.id}</span><span>·</span><span>${proj.year}</span></div>
+            <div class="folder-body">
+              <div class="folder-thumb"><img src="${thumbSheet.src}" alt="${proj.title}" loading="lazy" /></div>
+              <div class="folder-meta-top"><span>${proj.category} — ${proj.location}</span><span>${proj.sheets.length} SHEETS</span></div>
+              <h3 class="folder-title">${proj.title}</h3>
+              <p class="folder-desc">${proj.summary}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     function setProjectFilter(cat) { activeFilter = cat; renderProjectsArchive(); }

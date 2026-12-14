@@ -13,6 +13,7 @@
       --paper-grid-minor: rgba(28, 27, 25, 0.045);
       --paper-grid-major: rgba(28, 27, 25, 0.09);
       --ink: #1C1B19;
+      --ink-red: #B82924;
       --ink-muted: #5F5C55;
       --ink-faint: rgba(28, 27, 25, 0.24);
       --photo-mount: #FAF8F3;
@@ -65,7 +66,31 @@
     .nav-btn:hover { color: var(--ink); }
     .nav-btn.active { background: var(--ink); color: var(--paper-bg); }
 
-    .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
+    .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+
+    /* Minimal Marker & Eraser Toolbar */
+    .desk-tools {
+      display: flex; align-items: center; gap: 2px;
+      background: rgba(250, 248, 243, 0.88); border: 0.75px solid var(--ink-faint); padding: 3px;
+    }
+
+    .tool-btn {
+      background: transparent; border: none; width: 26px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--ink); position: relative; transition: background 0.15s ease;
+    }
+    .tool-btn:hover { background: rgba(28, 27, 25, 0.06); }
+    .tool-btn.active { background: var(--ink); color: var(--paper-bg); }
+    .tool-btn.active svg { stroke: var(--paper-bg); }
+
+    .marker-dot {
+      width: 9px; height: 9px; border-radius: 50%; display: block;
+    }
+    .marker-dot.black { background: #1C1B19; }
+    .marker-dot.red { background: #B82924; }
+    .tool-btn.active .marker-dot.black { box-shadow: 0 0 0 1.5px var(--paper-bg); }
+    .tool-btn.active .marker-dot.red { box-shadow: 0 0 0 1.5px var(--paper-bg); }
+
     .action-link {
       background: none; border: 0.75px solid var(--ink-faint); padding: 6px 11px;
       font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink); cursor: pointer;
@@ -80,8 +105,32 @@
 
     #view-desk { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
 
+    /* Freehand Marker Canvas Layer */
+    #marker-canvas {
+      position: fixed; inset: 0; z-index: 250; pointer-events: none; touch-action: none;
+    }
+    body.drawing-mode #marker-canvas { pointer-events: auto; cursor: crosshair; }
+    body.eraser-mode #marker-canvas { pointer-events: auto; cursor: cell; }
+
+    /* Empty Desk Reload Button */
+    #empty-desk-reload {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 150; display: none; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .reload-desk-btn {
+      background: var(--photo-mount); border: 0.75px solid var(--ink);
+      padding: 12px 22px; font-family: var(--font-mono); font-size: 11px;
+      letter-spacing: 0.08em; color: var(--ink); cursor: pointer;
+      box-shadow: 0 8px 24px rgba(28, 27, 25, 0.12); transition: all 0.2s ease;
+    }
+    .reload-desk-btn:hover { background: var(--ink); color: var(--paper-bg); }
+    .reload-desk-sub {
+      font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-muted); letter-spacing: 0.06em;
+    }
+
     .sheet {
       position: absolute; cursor: grab; transform-origin: center center; overflow: visible;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .sheet:active { cursor: grabbing; }
 
@@ -133,6 +182,16 @@
     .cad-controls::before {
       content: ""; position: absolute; inset: -3px; border: 0.75px dashed rgba(28, 27, 25, 0.35); pointer-events: none;
     }
+
+    /* Close / Dismiss Sheet Button (Top-Left CAD Tab) */
+    .cad-close-btn {
+      position: absolute; top: -22px; left: -3px; height: 18px; padding: 0 6px;
+      background: var(--paper-bg); border: 0.75px solid var(--ink);
+      font-family: var(--font-mono); font-size: 10px; line-height: 16px;
+      color: var(--ink); cursor: pointer; pointer-events: auto; z-index: 42;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cad-close-btn:hover { background: var(--ink); color: var(--paper-bg); }
 
     .cad-corner { position: absolute; width: 18px; height: 18px; pointer-events: auto; z-index: 35; }
     .cad-corner::before, .cad-corner::after { content: ""; position: absolute; background: var(--ink); }
@@ -280,12 +339,41 @@
     </nav>
 
     <div class="header-actions">
+      <!-- Minimal Marker & Eraser Toolbar (Desk View) -->
+      <div class="desk-tools" id="desk-tools" title="Drafting Desk Tools">
+        <button class="tool-btn active" id="tool-select" onclick="setDeskTool('select')" title="Select & Move Sheets [ESC]">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M3 2L13 8L8 9.5L6.5 14.5L3 2Z"/>
+          </svg>
+        </button>
+        <button class="tool-btn" id="tool-black" onclick="setDeskTool('black')" title="Black Felt Marker">
+          <span class="marker-dot black"></span>
+        </button>
+        <button class="tool-btn" id="tool-red" onclick="setDeskTool('red')" title="Red Felt Marker">
+          <span class="marker-dot red"></span>
+        </button>
+        <button class="tool-btn" id="tool-eraser" onclick="setDeskTool('eraser')" title="Eraser">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M6 13H14M2.5 10.5L8.5 4.5C9.3 3.7 10.7 3.7 11.5 4.5L13.5 6.5C14.3 7.3 14.3 8.7 13.5 9.5L9.5 13.5H5.5L2.5 10.5Z"/>
+          </svg>
+        </button>
+      </div>
+
       <button class="action-link" id="btn-shuffle" onclick="shuffleDesk()">SHUFFLE</button>
       <button class="action-link" onclick="openStudioModal()">STUDIO / CONTACT</button>
     </div>
   </header>
 
   <main id="view-desk"></main>
+
+  <!-- Freehand Marker Sketch Layer -->
+  <canvas id="marker-canvas"></canvas>
+
+  <!-- Reload Prompt When All Sheets Are Closed -->
+  <div id="empty-desk-reload">
+    <button class="reload-desk-btn" onclick="renderDesk()">RELOAD PROJECTS</button>
+    <span class="reload-desk-sub">DESK CLEARED · CLICK TO DEAL NEW SHEETS</span>
+  </div>
 
   <section id="view-index">
     <div class="puzzle-grid" id="puzzle-grid"></div>
@@ -299,8 +387,8 @@
   </section>
 
   <div class="desk-hint" id="desk-hint">
-    <span>DRAG SHEETS TO REARRANGE · DRAG CORNERS TO SCALE · TOP CROSSHAIR TO ROTATE</span>
-    <span>CLICK ANY SHEET TO INSPECT · SHUFFLE FOR NEW SELECTION</span>
+    <span>DRAG SHEETS · CORNERS TO SCALE · TOP CROSSHAIR TO ROTATE · [×] TO CLOSE</span>
+    <span>USE MARKERS TO SKETCH ON DESK · SHUFFLE CLEARS &amp; RELOADS</span>
   </div>
 
   <div id="focus-backdrop" onclick="closeFocusOverlay()"></div>
@@ -317,7 +405,7 @@
   </div>
 
   <script>
-    const DESK_MAX_SHEETS = 10; // Maximum number of sheets shown on the desk at once
+    const DESK_MAX_SHEETS = 10;
 
     const STUDIO_CONFIG = {
       studioName: "dbmo.studio",
@@ -389,6 +477,95 @@
     let highestZ = 100;
     let activeFilter = 'ALL';
     let allSheets = [];
+    let currentTool = 'select';
+
+    /* ============================================================================
+       MARKER & ERASER CANVAS ENGINE
+       ============================================================================ */
+    const markerCanvas = document.getElementById('marker-canvas');
+    const ctx = markerCanvas.getContext('2d');
+    let isDrawing = false;
+    let lastPt = null;
+
+    function resizeMarkerCanvas() {
+      const temp = document.createElement('canvas');
+      temp.width = markerCanvas.width || window.innerWidth;
+      temp.height = markerCanvas.height || window.innerHeight;
+      if (markerCanvas.width > 0 && markerCanvas.height > 0) {
+        temp.getContext('2d').drawImage(markerCanvas, 0, 0);
+      }
+      markerCanvas.width = window.innerWidth;
+      markerCanvas.height = window.innerHeight;
+      ctx.drawImage(temp, 0, 0);
+    }
+    window.addEventListener('resize', resizeMarkerCanvas);
+    resizeMarkerCanvas();
+
+    function clearMarkerCanvas() {
+      ctx.clearRect(0, 0, markerCanvas.width, markerCanvas.height);
+    }
+
+    function setDeskTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById(`tool-${tool}`);
+      if (btn) btn.classList.add('active');
+
+      document.body.classList.remove('drawing-mode', 'eraser-mode');
+      if (tool === 'black' || tool === 'red') {
+        document.body.classList.add('drawing-mode');
+      } else if (tool === 'eraser') {
+        document.body.classList.add('eraser-mode');
+      }
+    }
+
+    markerCanvas.addEventListener('pointerdown', (e) => {
+      if (currentTool === 'select') return;
+      isDrawing = true;
+      lastPt = { x: e.clientX, y: e.clientY };
+      drawStroke(e.clientX, e.clientY);
+    });
+
+    markerCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || currentTool === 'select') return;
+      drawStroke(e.clientX, e.clientY);
+      lastPt = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDrawing = false;
+      lastPt = null;
+    });
+
+    function drawStroke(x, y) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 26;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = currentTool === 'red' ? '#B82924' : '#1C1B19';
+        ctx.lineWidth = 2.6;
+      }
+
+      ctx.beginPath();
+      if (lastPt) {
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(x, y);
+      } else {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.1, y + 0.1);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* ============================================================================
+       SHEET & PORTFOLIO ENGINE
+       ============================================================================ */
 
     function buildSheetList() {
       allSheets = [];
@@ -408,7 +585,6 @@
       return copy;
     }
 
-    // Balanced random subset across all projects for the Desk view
     function getRandomDeskSubset(limit) {
       const projects = STUDIO_CONFIG.projects;
       if (allSheets.length <= limit) return shuffleArray(allSheets);
@@ -432,14 +608,30 @@
 
     function switchView(viewName) {
       closeFocusOverlay();
-      document.getElementById('view-desk').style.display = viewName === 'desk' ? 'block' : 'none';
+      setDeskTool('select');
+      const isDesk = viewName === 'desk';
+      document.getElementById('view-desk').style.display = isDesk ? 'block' : 'none';
+      markerCanvas.style.display = isDesk ? 'block' : 'none';
       document.getElementById('view-index').style.display = viewName === 'index' ? 'block' : 'none';
       document.getElementById('view-projects').style.display = viewName === 'projects' ? 'block' : 'none';
-      document.getElementById('btn-desk').classList.toggle('active', viewName === 'desk');
+
+      document.getElementById('btn-desk').classList.toggle('active', isDesk);
       document.getElementById('btn-index').classList.toggle('active', viewName === 'index');
       document.getElementById('btn-projects').classList.toggle('active', viewName === 'projects');
-      document.getElementById('btn-shuffle').style.display = viewName === 'desk' ? 'inline-block' : 'none';
-      document.getElementById('desk-hint').style.display = viewName === 'desk' ? 'flex' : 'none';
+
+      document.getElementById('desk-tools').style.display = isDesk ? 'flex' : 'none';
+      document.getElementById('btn-shuffle').style.display = isDesk ? 'inline-block' : 'none';
+      document.getElementById('desk-hint').style.display = isDesk ? 'flex' : 'none';
+
+      updateEmptyDeskState();
+    }
+
+    function updateEmptyDeskState() {
+      const desk = document.getElementById('view-desk');
+      const reloadBox = document.getElementById('empty-desk-reload');
+      const isDeskVisible = desk.style.display !== 'none';
+      const remaining = desk.querySelectorAll('.sheet').length;
+      reloadBox.style.display = (isDeskVisible && remaining === 0) ? 'flex' : 'none';
     }
 
     function fitSheetToNaturalAspect(el, img, item) {
@@ -466,6 +658,8 @@
     function renderDesk() {
       const desk = document.getElementById('view-desk');
       desk.innerHTML = '';
+      document.getElementById('empty-desk-reload').style.display = 'none';
+
       const vw = Math.max(window.innerWidth, 800);
       const vh = Math.max(window.innerHeight, 600);
       const deskSelection = getRandomDeskSubset(DESK_MAX_SHEETS);
@@ -502,6 +696,7 @@
             ${labelHtml}
           </div>
           <div class="cad-controls">
+            <button class="cad-close-btn" title="Remove sheet from desk">×</button>
             <div class="cad-rotate-stem" title="Drag to rotate sheet">
               <div class="cad-rotate-cross"></div>
               <div class="cad-rotate-line"></div>
@@ -526,6 +721,22 @@
           </div>
         `;
 
+        // Close button handler
+        const closeBtn = el.querySelector('.cad-close-btn');
+        closeBtn.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+        });
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.style.opacity = '0';
+          el.style.transform = `rotate(${el.dataset.angle}deg) scale(0.92)`;
+          setTimeout(() => {
+            el.remove();
+            updateEmptyDeskState();
+          }, 160);
+        });
+
         const imgEl = el.querySelector('img');
         if (imgEl.complete && imgEl.naturalWidth) {
           fitSheetToNaturalAspect(el, imgEl, item);
@@ -538,7 +749,10 @@
       });
     }
 
-    function shuffleDesk() { renderDesk(); }
+    function shuffleDesk() {
+      clearMarkerCanvas();
+      renderDesk();
+    }
 
     function attachSheetInteractions(el, item) {
       let mode = null, activeCorner = null, startX = 0, startY = 0;
@@ -568,7 +782,7 @@
       });
 
       el.addEventListener('pointerdown', (e) => {
-        if (mode) return;
+        if (mode || currentTool !== 'select') return;
         bringToFront(); mode = 'drag'; moved = false;
         startX = e.clientX; startY = e.clientY;
         startLeft = parseFloat(el.style.left); startTop = parseFloat(el.style.top);
@@ -749,7 +963,12 @@
     function closeStudioModal() { document.getElementById('studio-modal').style.display = 'none'; }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeFocusOverlay(); closeProjectFolder(); closeStudioModal(); }
+      if (e.key === 'Escape') {
+        setDeskTool('select');
+        closeFocusOverlay();
+        closeProjectFolder();
+        closeStudioModal();
+      }
     });
 
     buildSheetList();

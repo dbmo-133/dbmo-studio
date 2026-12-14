@@ -300,7 +300,7 @@
 
   <div class="desk-hint" id="desk-hint">
     <span>DRAG SHEETS TO REARRANGE · DRAG CORNERS TO SCALE · TOP CROSSHAIR TO ROTATE</span>
-    <span>CLICK ANY SHEET TO INSPECT</span>
+    <span>CLICK ANY SHEET TO INSPECT · SHUFFLE FOR NEW SELECTION</span>
   </div>
 
   <div id="focus-backdrop" onclick="closeFocusOverlay()"></div>
@@ -317,6 +317,8 @@
   </div>
 
   <script>
+    const DESK_MAX_SHEETS = 10; // Maximum number of sheets shown on the desk at once
+
     const STUDIO_CONFIG = {
       studioName: "dbmo.studio",
       tagline: "Architecture, Interior Architecture & Spatial Visualization",
@@ -332,6 +334,7 @@
           id: "PRJ-01",
           title: "Zenar Residence",
           category: "RESIDENTIAL + COMMERCIAL",
+          studioLabel: "STUDIO",
           studio: "Shift Process Practice",
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Urmia, Iran",
@@ -351,6 +354,34 @@
             { type: "doc", caption: "03 — Fifth Floor Plan — Penthouse Lower Level", span: "wide", src: "images/project-01/doc-03.jpg" },
             { type: "photo", caption: "07 — Interior Render — Penthouse Suite", span: "sq", src: "images/project-01/photo-07.jpg" }
           ]
+        },
+        {
+          id: "PRJ-02",
+          title: "Bamdad Villa",
+          category: "RESIDENTIAL VILLA",
+          studioLabel: "COLLABORATION",
+          studio: "In Cooperation with Ramtin Taherian",
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Nashtaroud, Mazandaran, Iran",
+          year: "2019",
+          area: "400 m²",
+          status: "Built",
+          summary: "A 400 m² coastal residential villa in Nashtaroud, Mazandaran, organized around a double-height central courtyard and garden void that brings northern Caspian daylight, cross-ventilation, and lush greenery deep into the living spaces.",
+          sheets: [
+            { type: "photo", caption: "01 — Exterior View from Southwest — Photo: Deed Studio", span: "large", src: "images/project-02/photo-01.jpg" },
+            { type: "photo", caption: "02 — West Entrance Facade — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-02.jpg" },
+            { type: "doc", caption: "01 — Ground Floor Architectural Plan", span: "tall", src: "images/project-02/doc-01.jpg" },
+            { type: "photo", caption: "03 — South Elevation & Garden — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-03.jpg" },
+            { type: "photo", caption: "04 — Central Courtyard Patio (Ground Level) — Photo: Deed Studio", span: "tall", src: "images/project-02/photo-04.jpg" },
+            { type: "doc", caption: "02 — First Floor Architectural Plan", span: "wide", src: "images/project-02/doc-02.jpg" },
+            { type: "photo", caption: "05 — Central Courtyard Patio (First Level) — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-05.jpg" },
+            { type: "photo", caption: "06 — Central Patio & Void Perspective — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-06.jpg" },
+            { type: "doc", caption: "03 — Architectural Sections & Elevations", span: "wide", src: "images/project-02/doc-03.jpg" },
+            { type: "photo", caption: "07 — Ground Floor Sun Terrace — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-07.jpg" },
+            { type: "photo", caption: "08 — First Floor Living Space — Photo: Deed Studio", span: "large", src: "images/project-02/photo-08.jpg" },
+            { type: "doc", caption: "04 — Spatial Organization & Central Courtyard Diagram", span: "sq", src: "images/project-02/doc-04.jpg" },
+            { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-09.jpg" }
+          ]
         }
       ]
     };
@@ -366,6 +397,37 @@
           allSheets.push({ uid: `${proj.id}-${idx}`, project: proj, ...sheet });
         });
       });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Balanced random subset across all projects for the Desk view
+    function getRandomDeskSubset(limit) {
+      const projects = STUDIO_CONFIG.projects;
+      if (allSheets.length <= limit) return shuffleArray(allSheets);
+
+      const perProject = Math.max(1, Math.floor(limit / projects.length));
+      let chosen = [];
+      let remainderPool = [];
+
+      projects.forEach((proj) => {
+        const projSheets = shuffleArray(allSheets.filter(s => s.project.id === proj.id));
+        chosen.push(...projSheets.slice(0, perProject));
+        remainderPool.push(...projSheets.slice(perProject));
+      });
+
+      if (chosen.length < limit && remainderPool.length > 0) {
+        chosen.push(...shuffleArray(remainderPool).slice(0, limit - chosen.length));
+      }
+
+      return shuffleArray(chosen).slice(0, limit);
     }
 
     function switchView(viewName) {
@@ -406,8 +468,9 @@
       desk.innerHTML = '';
       const vw = Math.max(window.innerWidth, 800);
       const vh = Math.max(window.innerHeight, 600);
+      const deskSelection = getRandomDeskSubset(DESK_MAX_SHEETS);
 
-      allSheets.forEach((item, i) => {
+      deskSelection.forEach((item, i) => {
         const el = document.createElement('div');
         el.className = `sheet type-${item.type}`;
         const w = 270, h = 230;
@@ -651,7 +714,7 @@
             <p class="project-full-desc">${proj.summary}</p>
           </div>
           <div class="project-specs-table">
-            <span class="spec-label">STUDIO</span><span class="spec-val">${proj.studio}</span>
+            <span class="spec-label">${proj.studioLabel || 'STUDIO'}</span><span class="spec-val">${proj.studio}</span>
             <span class="spec-label">ROLE</span><span class="spec-val">${proj.role}</span>
             <span class="spec-label">LOCATION</span><span class="spec-val">${proj.location}</span>
             <span class="spec-label">YEAR</span><span class="spec-val">${proj.year}</span>

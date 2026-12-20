@@ -327,9 +327,6 @@
     .studio-links a { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); text-decoration: none; border: 0.75px solid var(--ink-faint); padding: 8px 12px; }
     .studio-links a:hover { background: var(--ink); color: var(--paper-bg); }
 
-    /* ============================================================================
-       RESPONSIVE MOBILE & ORIENTATION ADAPTATION
-       ============================================================================ */
     @media (max-width: 820px) {
       header {
         padding: 8px 14px;
@@ -376,7 +373,6 @@
       .plate-caption { flex-direction: column; gap: 4px; }
     }
 
-    /* Compact Landscape Mode on Mobile Devices */
     @media (max-height: 500px) and (orientation: landscape) {
       header {
         padding: 6px 16px;
@@ -563,6 +559,35 @@
             { type: "doc", caption: "05 — Roof Level Architectural Plan", span: "sq", src: "images/project-03/doc-05.jpg" },
             { type: "photo", caption: "10 — Second Floor Gallery & Circulation", span: "sq", src: "images/project-03/photo-10.jpg" }
           ]
+        },
+        {
+          id: "PRJ-04",
+          title: "Kerman Azadi Square Open Competition",
+          category: "PUBLIC SQUARE",
+          studioLabel: "COLLABORATION",
+          studio: "In Cooperation with Methamorphosis Method (Amirhosein Taheri) & Behzad Khorram",
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Azadi Square, Kerman, Iran",
+          year: "2019",
+          area: "~8,000 m²",
+          status: "Open Competition / Concept",
+          summary: "An open competition proposal for Azadi Square in Kerman, spanning approximately 8,000 m². Shaped by surrounding urban forces, the monumental civic object integrates elevated pedestrian ramps, interior public gathering spaces, and panoramic viewpoints that reconnect citizens with the historic cityscape.",
+          sheets: [
+            { type: "photo", caption: "01 — Urban View & Surrounding Cityscape", span: "large", src: "images/project-04/photo-01.jpg" },
+            { type: "photo", caption: "02 — Human Eye-Level Perspective from Street", span: "wide", src: "images/project-04/photo-02.jpg" },
+            { type: "doc", caption: "01 — Site Plan of the Monument in Azadi Square", span: "tall", src: "images/project-04/doc-01.jpg" },
+            { type: "photo", caption: "03 — Drone View at Mid-Level Elevation", span: "wide", src: "images/project-04/photo-03.jpg" },
+            { type: "doc", caption: "02 — Design Process Diagram Based on Site Forces", span: "sq", src: "images/project-04/doc-02.jpg" },
+            { type: "photo", caption: "04 — Architectural Section AA", span: "wide", src: "images/project-04/photo-04.jpg" },
+            { type: "photo", caption: "05 — Architectural Section BB", span: "wide", src: "images/project-04/photo-05.jpg" },
+            { type: "doc", caption: "03 — Scale Comparison with Urban Monuments", span: "wide", src: "images/project-04/doc-03.jpg" },
+            { type: "photo", caption: "06 — South Elevation", span: "sq", src: "images/project-04/photo-06.jpg" },
+            { type: "photo", caption: "07 — East Elevation", span: "sq", src: "images/project-04/photo-07.jpg" },
+            { type: "doc", caption: "04 — Floor Plan at Level +5.20", span: "tall", src: "images/project-04/doc-04.jpg" },
+            { type: "photo", caption: "08 — Interior Public Gathering Space", span: "large", src: "images/project-04/photo-08.jpg" },
+            { type: "doc", caption: "05 — Floor Plan at Level +17.20", span: "sq", src: "images/project-04/doc-05.jpg" },
+            { type: "photo", caption: "09 — Urban Access Ramps to the Monument", span: "wide", src: "images/project-04/photo-09.jpg" }
+          ]
         }
       ]
     };
@@ -573,9 +598,6 @@
     let currentTool = 'select';
     let lastOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
 
-    /* ============================================================================
-       VIEWPORT & ORIENTATION METRICS (DESKTOP / MOBILE PORTRAIT / MOBILE LANDSCAPE)
-       ============================================================================ */
     function getDeskMetrics() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -599,7 +621,6 @@
       }
 
       if (isPortrait) {
-        // Mobile Portrait: vertical column distribution, proportional width for narrow screens
         return {
           vw, vh, isMobile: true, isPortrait: true,
           maxSheets: 7,
@@ -614,7 +635,6 @@
           padBottom: 52
         };
       } else {
-        // Mobile Landscape: horizontal spread, compact header clearance
         return {
           vw, vh, isMobile: true, isPortrait: false,
           maxSheets: 8,
@@ -631,9 +651,6 @@
       }
     }
 
-    /* ============================================================================
-       MARKER & ERASER CANVAS ENGINE
-       ============================================================================ */
     const markerCanvas = document.getElementById('marker-canvas');
     const ctx = markerCanvas.getContext('2d');
     let isDrawing = false;
@@ -713,10 +730,6 @@
       ctx.stroke();
       ctx.restore();
     }
-
-    /* ============================================================================
-       SHEET & PORTFOLIO ENGINE
-       ============================================================================ */
 
     function buildSheetList() {
       allSheets = [];
@@ -807,7 +820,6 @@
       el.querySelector('.dim-width-label').textContent = `W: ${finalW} px`;
       el.querySelector('.dim-height-label').textContent = `H: ${finalH} px`;
 
-      // Clamp position inside current viewport bounds after natural resize
       const maxLeft = Math.max(m.padLeft, m.vw - finalW - m.padRight);
       const maxTop = Math.max(m.padTop, m.vh - finalH - m.padBottom);
       const curLeft = parseFloat(el.style.left);
@@ -834,7 +846,6 @@
         const availW = Math.max(40, m.vw - w - m.padLeft - m.padRight);
         const availH = Math.max(40, m.vh - h - m.padTop - m.padBottom);
 
-        // Balanced distribution: vertical progression in portrait, horizontal spread in landscape
         let left, top;
         if (m.isPortrait) {
           const bandY = (i / Math.max(1, total - 1)) * availH;
@@ -1145,7 +1156,6 @@
 
     function closeStudioModal() { document.getElementById('studio-modal').style.display = 'none'; }
 
-    // Automatically re-layout Desk when rotating phone between Portrait and Landscape
     let orientationTimer = null;
     function handleOrientationOrResize() {
       resizeMarkerCanvas();

@@ -70,7 +70,6 @@
 
     .header-actions { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
 
-    /* Minimal Marker & Eraser Toolbar */
     .desk-tools {
       display: flex; align-items: center; gap: 2px;
       background: rgba(250, 248, 243, 0.92); border: 0.75px solid var(--ink-faint); padding: 3px;
@@ -106,14 +105,12 @@
 
     #view-desk { position: fixed; inset: 0; z-index: 10; overflow: hidden; touch-action: none; }
 
-    /* Freehand Marker Canvas Layer */
     #marker-canvas {
       position: fixed; inset: 0; z-index: 250; pointer-events: none; touch-action: none;
     }
     body.drawing-mode #marker-canvas { pointer-events: auto; cursor: crosshair; }
     body.eraser-mode #marker-canvas { pointer-events: auto; cursor: cell; }
 
-    /* Empty Desk Reload Button */
     #empty-desk-reload {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       z-index: 150; display: none; flex-direction: column; align-items: center; gap: 12px;
@@ -177,7 +174,6 @@
       letter-spacing: 0.08em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
-    /* CAD Drafting Controls */
     .cad-controls {
       position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; z-index: 30;
     }
@@ -303,7 +299,9 @@
     .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
-    .btn-primary { background: var(--ink); color: var(--paper-bg); border: none; font-family: var(--font-mono); font-size: 11px; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background: var(--ink); color: var(--paper-bg); border: none; font-family: var(--font-mono); font-size: 11px; padding: 10px 14px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+    .btn-article { background: transparent; color: var(--ink); border: 0.75px solid var(--ink); font-family: var(--font-mono); font-size: 10px; padding: 7px 11px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
+    .btn-article:hover { background: var(--ink); color: var(--paper-bg); }
     .btn-close { background: transparent; border: 0.75px solid var(--ink-faint); font-family: var(--font-mono); font-size: 10px; padding: 5px 10px; cursor: pointer; color: var(--ink); }
 
     #folder-modal { position: fixed; inset: 0; z-index: 1100; background: var(--paper-bg); overflow-y: auto; display: none; padding: 24px 20px 80px 20px; -webkit-overflow-scrolling: touch; }
@@ -318,7 +316,8 @@
     .project-plates-list { display: flex; flex-direction: column; gap: 36px; }
     .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 12px; }
     .plate-figure img { width: 100%; max-height: 76vh; object-fit: contain; display: block; background: #ECE8DE; }
-    .plate-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
+    .plate-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
+    .plate-caption-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     #studio-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(243, 239, 230, 0.92); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 26px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2); }
@@ -366,11 +365,11 @@
       .folders-grid { grid-template-columns: 1fr; gap: 22px; }
 
       .focus-info-row { flex-direction: column; }
-      .focus-actions { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; }
+      .focus-actions { flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: flex-start; align-items: center; }
 
       .project-header-grid { grid-template-columns: 1fr; gap: 20px; }
       .project-specs-table { border-left: none; border-top: 0.75px solid var(--ink-faint); padding-left: 0; padding-top: 16px; }
-      .plate-caption { flex-direction: column; gap: 4px; }
+      .plate-caption { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
 
     @media (max-height: 500px) and (orientation: landscape) {
@@ -587,6 +586,32 @@
             { type: "photo", caption: "08 — Interior Public Gathering Space", span: "large", src: "images/project-04/photo-08.jpg" },
             { type: "doc", caption: "05 — Floor Plan at Level +17.20", span: "sq", src: "images/project-04/doc-05.jpg" },
             { type: "photo", caption: "09 — Urban Access Ramps to the Monument", span: "wide", src: "images/project-04/photo-09.jpg" }
+          ]
+        },
+        {
+          id: "PRJ-05",
+          title: "Post-JCPOA Tower: Crypto-Park",
+          category: "HYBRID / COMPETITION CONCEPT",
+          studioLabel: "COLLABORATION",
+          studio: "In Cooperation with Ramtin Taherian & Illia Attarpour",
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Abbas Abad Hill, Tehran, Iran",
+          year: "2019",
+          area: "—",
+          status: "eVolo Competition / Concept",
+          summary: "Conceived for the 2019 eVolo Skyscraper Competition in response to the renewed economic sanctions following the JCPOA crisis, this 560-meter hybrid skyscraper atop Tehran's Abbas Abad Hill proposes architecture as an act of economic resistance. To secretly harvest cryptocurrency under embargo, the tower conceals massive mining farms behind a vertical water theme park—where the aquatic infrastructure serves both as a heat sink to cool the processors and as a public landscape of free entertainment for the city.",
+          sheets: [
+            { type: "photo", caption: "01 — Main Shot of Proposed Tower", span: "large", src: "images/project-05/photo-01.jpg" },
+            { type: "photo", caption: "02 — Section of Pools, Water Rides & Mining Fields", span: "tall", src: "images/project-05/photo-02.jpg" },
+            { type: "doc", caption: "01 — Economic Isolation Diagram", span: "wide", src: "images/project-05/doc-01.jpg" },
+            { type: "photo", caption: "03 — Base Section & Water Slides Render", span: "wide", src: "images/project-05/photo-03.jpg" },
+            { type: "doc", caption: "02 — System Diagram", span: "sq", src: "images/project-05/doc-02.jpg" },
+            { type: "photo", caption: "04 — Isometric Projection of the Project", span: "tall", src: "images/project-05/photo-04.jpg" },
+            { type: "doc", caption: "03 — Algorithm of Function", span: "wide", src: "images/project-05/doc-03.jpg" },
+            { type: "photo", caption: "05 — Featured on ArchDaily", span: "sq", src: "images/project-05/photo-05.jpg", link: "https://www.archdaily.com/918389/tehran-skyscraper-combines-cryptocurrency-mining-with-vertical-water-park", linkLabel: "READ ON ARCHDAILY →" },
+            { type: "doc", caption: "04 — Elements of Proposed Tower", span: "sq", src: "images/project-05/doc-04.jpg" },
+            { type: "photo", caption: "06 — Featured on Designboom", span: "sq", src: "images/project-05/photo-06.jpg", link: "https://www.designboom.com/architecture/post-jcpoa-tower-crypto-park-water-theme-park-cryptocurrency-mining-tehran-iran-06-01-2019/", linkLabel: "READ ON DESIGNBOOM →" },
+            { type: "doc", caption: "05 — Section / Mining Fields & Water Amusement Parks", span: "wide", src: "images/project-05/doc-05.jpg" }
           ]
         }
       ]
@@ -1071,6 +1096,10 @@
       const backdrop = document.getElementById('focus-backdrop');
       const stage = document.getElementById('focus-stage');
       const card = document.getElementById('focus-card');
+      const articleBtnHtml = item.link
+        ? `<a class="btn-article" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel || 'READ ARTICLE →'}</a>`
+        : '';
+
       card.innerHTML = `
         <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
         <div class="focus-info-row">
@@ -1080,6 +1109,7 @@
             <p class="focus-summary">${item.project.summary}</p>
           </div>
           <div class="focus-actions">
+            ${articleBtnHtml}
             <button class="btn-primary" onclick="openProjectFolder('${item.project.id}')">OPEN PROJECT FOLDER →</button>
             <button class="btn-close" onclick="closeFocusOverlay()">CLOSE [ESC]</button>
           </div>
@@ -1100,15 +1130,23 @@
       if (!proj) return;
       const modal = document.getElementById('folder-modal');
       const content = document.getElementById('folder-modal-content');
-      const platesHtml = proj.sheets.map((sheet, idx) => `
-        <figure class="plate-figure">
-          <img src="${sheet.src}" alt="${sheet.caption}" loading="lazy" />
-          <figcaption class="plate-caption">
-            <span>${sheet.caption}</span>
-            <span>SHEET ${String(idx + 1).padStart(2, '0')} / ${String(proj.sheets.length).padStart(2, '0')}</span>
-          </figcaption>
-        </figure>
-      `).join('');
+      const platesHtml = proj.sheets.map((sheet, idx) => {
+        const linkHtml = sheet.link
+          ? `<a class="btn-article" href="${sheet.link}" target="_blank" rel="noopener">${sheet.linkLabel || 'READ ARTICLE →'}</a>`
+          : '';
+        return `
+          <figure class="plate-figure">
+            <img src="${sheet.src}" alt="${sheet.caption}" loading="lazy" />
+            <figcaption class="plate-caption">
+              <div class="plate-caption-left">
+                <span>${sheet.caption}</span>
+                ${linkHtml}
+              </div>
+              <span>SHEET ${String(idx + 1).padStart(2, '0')} / ${String(proj.sheets.length).padStart(2, '0')}</span>
+            </figcaption>
+          </figure>
+        `;
+      }).join('');
 
       content.innerHTML = `
         <div class="modal-topbar">

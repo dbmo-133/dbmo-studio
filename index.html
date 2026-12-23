@@ -341,7 +341,7 @@
     .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
-    /* Subtle Photographer Credit Hyperlink */
+    /* Subtle Photographer & Collaborator Credit Hyperlinks */
     .photo-credit-line {
       font-family: var(--font-mono);
       font-size: 9.5px;
@@ -349,14 +349,16 @@
       letter-spacing: 0.04em;
       margin-top: 4px;
     }
-    .photo-credit-link {
-      color: var(--ink-muted);
+    .photo-credit-link,
+    .spec-link {
+      color: inherit;
       text-decoration: underline;
       text-decoration-color: var(--ink-faint);
       text-underline-offset: 2px;
       transition: color 0.15s ease, text-decoration-color 0.15s ease;
     }
-    .photo-credit-link:hover {
+    .photo-credit-link:hover,
+    .spec-link:hover {
       color: var(--ink);
       text-decoration-color: var(--ink);
     }
@@ -557,7 +559,7 @@
           title: "Zenar Residence",
           category: "RESIDENTIAL + COMMERCIAL",
           studioLabel: "STUDIO",
-          studio: "Shift Process Practice",
+          studio: '<a class="spec-link" href="https://www.shiftprocesspractice.ir/" target="_blank" rel="noopener">Shift Process Practice</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Urmia, Iran",
           year: "2023",
@@ -582,7 +584,7 @@
           title: "Bamdad Villa",
           category: "RESIDENTIAL VILLA",
           studioLabel: "COLLABORATION",
-          studio: "In Cooperation with Ramtin Taherian",
+          studio: 'In Cooperation with <a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Nashtaroud, Mazandaran, Iran",
           year: "2019",
@@ -610,7 +612,7 @@
           title: "Entrepreneurship Prestige Club",
           category: "STARTUP / EDUCATIONAL & COMMERCIAL",
           studioLabel: "STUDIO",
-          studio: "Shift Process Practice",
+          studio: '<a class="spec-link" href="https://www.shiftprocesspractice.ir/" target="_blank" rel="noopener">Shift Process Practice</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Saadat Abad, Tehran, Iran",
           year: "2017",
@@ -640,7 +642,7 @@
           title: "Kerman Azadi Square Open Competition",
           category: "PUBLIC SQUARE",
           studioLabel: "COLLABORATION",
-          studio: "In Cooperation with Methamorphosis Method (Amirhosein Taheri) & Behzad Khorram",
+          studio: 'In Cooperation with <a class="spec-link" href="https://metamorphosismethod.com/" target="_blank" rel="noopener">Metamorphosis Method</a> (Amirhosein Taheri) &amp; Behzad Khorram',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Azadi Square, Kerman, Iran",
           year: "2019",
@@ -669,7 +671,7 @@
           title: "Post-JCPOA Tower: Crypto-Park",
           category: "HYBRID / COMPETITION CONCEPT",
           studioLabel: "COLLABORATION",
-          studio: "In Cooperation with Ramtin Taherian & Illia Attarpour",
+          studio: 'In Cooperation with <a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a> &amp; Illia Attarpour',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Abbas Abad Hill, Tehran, Iran",
           year: "2019",
@@ -695,7 +697,7 @@
           title: "Darband Office Building",
           category: "OFFICE + COMMERCIAL",
           studioLabel: "STUDIO",
-          studio: "Hadi Teherani Architects (Tehran Office)",
+          studio: '<a class="spec-link" href="https://www.haditeherani.com/" target="_blank" rel="noopener">Hadi Teherani Architects (Tehran Office)</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Darband, Tehran, Iran",
           year: "2020",
@@ -725,7 +727,7 @@
           title: "GAP Office Building (Commercial Zone)",
           category: "OFFICE + COMMERCIAL",
           studioLabel: "STUDIO",
-          studio: "Hadi Teherani Architects (Tehran Office)",
+          studio: '<a class="spec-link" href="https://www.haditeherani.com/" target="_blank" rel="noopener">Hadi Teherani Architects (Tehran Office)</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Niavaran, Tehran, Iran",
           year: "2019",
@@ -753,7 +755,7 @@
           title: "Elahian Residence",
           category: "RESIDENTIAL",
           studioLabel: "STUDIO",
-          studio: "Shift Process Practice",
+          studio: '<a class="spec-link" href="https://www.shiftprocesspractice.ir/" target="_blank" rel="noopener">Shift Process Practice</a>',
           role: "Concept Design & Interior Design, Visualization & Presentation",
           location: "Niavaran, Tehran, Iran",
           year: "2017",

@@ -34,9 +34,6 @@
       --font-marker: 'Caveat', cursive;
     }
 
-    /* ============================================================================
-       DARK CHARCOAL THEME (White Architectural Grid)
-       ============================================================================ */
     body.theme-dark {
       --paper-bg: #1E1F21;
       --paper-grid-minor: rgba(255, 255, 255, 0.055);
@@ -344,6 +341,26 @@
     .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
+    /* Subtle Photographer Credit Hyperlink */
+    .photo-credit-line {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+    .photo-credit-link {
+      color: var(--ink-muted);
+      text-decoration: underline;
+      text-decoration-color: var(--ink-faint);
+      text-underline-offset: 2px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+    .photo-credit-link:hover {
+      color: var(--ink);
+      text-decoration-color: var(--ink);
+    }
+
     .btn-primary { background: var(--ink); color: var(--paper-bg); border: none; font-family: var(--font-mono); font-size: 11px; padding: 10px 14px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
     .btn-article { background: transparent; color: var(--ink); border: 0.75px solid var(--ink); font-family: var(--font-mono); font-size: 10px; padding: 7px 11px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
     .btn-article:hover { background: var(--ink); color: var(--paper-bg); }
@@ -361,8 +378,8 @@
     .project-plates-list { display: flex; flex-direction: column; gap: 36px; }
     .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 12px; }
     .plate-figure img { width: 100%; max-height: 76vh; object-fit: contain; display: block; background: var(--img-well-bg); }
-    .plate-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
-    .plate-caption-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .plate-caption { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
+    .plate-caption-left { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 
     #studio-modal { position: fixed; inset: 0; z-index: 1200; background: var(--modal-backdrop); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
@@ -730,6 +747,38 @@
             { type: "photo", caption: "10 — 360° Animation — Ground Floor Timber Shell & Entrance", span: "large", src: "images/project-07/photo-10.gif" },
             { type: "doc", caption: "03 — First Floor Plan (Restaurant & Private Terrace)", span: "sq", src: "images/project-07/doc-03.jpg" }
           ]
+        },
+        {
+          id: "PRJ-08",
+          title: "Elahian Residence",
+          category: "RESIDENTIAL",
+          studioLabel: "STUDIO",
+          studio: "Shift Process Practice",
+          role: "Concept Design & Interior Design, Visualization & Presentation",
+          location: "Niavaran, Tehran, Iran",
+          year: "2017",
+          area: "2,700 m²",
+          status: "Built",
+          summary: "A 2,700 m² built residential project in Niavaran, Tehran, defined by refined north and south elevations and a sculptural interior circulation sequence. Across its stacked apartments and crowning triplex penthouse, bespoke staircases act as architectural centerpieces connecting living areas, kitchens, and private bedroom suites.",
+          sheets: [
+            { type: "photo", caption: "01 — Exterior Street View — North Facade", span: "large", src: "images/project-08/photo-01.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "02 — North Facade — 7th Abkooh Street", span: "wide", src: "images/project-08/photo-02.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "03 — South Facade View", span: "sq", src: "images/project-08/photo-03.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "04 — South Facade Detail", span: "sq", src: "images/project-08/photo-04.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "05 — South Facade — Night View", span: "wide", src: "images/project-08/photo-05.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "doc", caption: "01 — Floor Plans (Level -1 to Level 6 & Roof)", span: "tall", src: "images/project-08/doc-01.jpg" },
+            { type: "photo", caption: "06 — North Facade Street Perspective", span: "sq", src: "images/project-08/photo-06.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "07 — North Facade — Close-Up Detail", span: "tall", src: "images/project-08/photo-07.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "08 — Parking Level", span: "wide", src: "images/project-08/photo-08.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "09 — Common Staircase", span: "tall", src: "images/project-08/photo-09.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "doc", caption: "02 — Longitudinal Section A", span: "wide", src: "images/project-08/doc-02.jpg" },
+            { type: "photo", caption: "10 — Apartment Entrance", span: "sq", src: "images/project-08/photo-10.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "11 — Second Floor Unit Staircase", span: "sq", src: "images/project-08/photo-11.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "12 — Second Floor Unit — Staircase & Kitchen", span: "large", src: "images/project-08/photo-12.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "13 — Top-Level Triplex — Staircase & Kitchen", span: "wide", src: "images/project-08/photo-13.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "photo", caption: "14 — Bedroom Access Staircase", span: "tall", src: "images/project-08/photo-14.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "doc", caption: "03 — Longitudinal Section B", span: "wide", src: "images/project-08/doc-03.jpg" }
+          ]
         }
       ]
     };
@@ -740,9 +789,14 @@
     let currentTool = 'select';
     let lastOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
 
-    /* ============================================================================
-       THEME TOGGLE (MILKY PAPER / DARK CHARCOAL)
-       ============================================================================ */
+    function renderCreditHtml(item) {
+      if (!item.creditName) return '';
+      if (item.creditUrl) {
+        return `<div class="photo-credit-line">Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a></div>`;
+      }
+      return `<div class="photo-credit-line">Photo: ${item.creditName}</div>`;
+    }
+
     function applyTheme(isDark) {
       document.body.classList.toggle('theme-dark', isDark);
       document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
@@ -763,9 +817,6 @@
       } catch (e) {}
     })();
 
-    /* ============================================================================
-       VIEWPORT METRICS (16 SHEETS ON DESKTOP, 7-8 ON MOBILE)
-       ============================================================================ */
     function getDeskMetrics() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -1247,12 +1298,14 @@
       const articleBtnHtml = item.link
         ? `<a class="btn-article" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel || 'READ ARTICLE →'}</a>`
         : '';
+      const creditHtml = renderCreditHtml(item);
 
       card.innerHTML = `
         <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
         <div class="focus-info-row">
           <div>
             <div class="focus-kicker">${item.project.id} · ${item.project.location} · ${item.project.year} — ${item.caption}</div>
+            ${creditHtml}
             <h2 class="focus-title">${item.project.title}</h2>
             <p class="focus-summary">${item.project.summary}</p>
           </div>
@@ -1280,14 +1333,16 @@
       const content = document.getElementById('folder-modal-content');
       const platesHtml = proj.sheets.map((sheet, idx) => {
         const linkHtml = sheet.link
-          ? `<a class="btn-article" href="${sheet.link}" target="_blank" rel="noopener">${sheet.linkLabel || 'READ ARTICLE →'}</a>`
+          ? `<a class="btn-article" href="${sheet.link}" target="_blank" rel="noopener" style="margin-top:6px;">${sheet.linkLabel || 'READ ARTICLE →'}</a>`
           : '';
+        const creditHtml = renderCreditHtml(sheet);
         return `
           <figure class="plate-figure">
             <img src="${sheet.src}" alt="${sheet.caption}" loading="lazy" />
             <figcaption class="plate-caption">
               <div class="plate-caption-left">
                 <span>${sheet.caption}</span>
+                ${creditHtml}
                 ${linkHtml}
               </div>
               <span>SHEET ${String(idx + 1).padStart(2, '0')} / ${String(proj.sheets.length).padStart(2, '0')}</span>

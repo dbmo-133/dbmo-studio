@@ -12,15 +12,52 @@
       --paper-bg: #F3EFE6;
       --paper-grid-minor: rgba(28, 27, 25, 0.045);
       --paper-grid-major: rgba(28, 27, 25, 0.09);
+      --header-grad-start: rgba(243, 239, 230, 0.96);
+      --header-grad-end: rgba(243, 239, 230, 0);
+      --surface-glass: rgba(250, 248, 243, 0.92);
+      --surface-action: rgba(250, 248, 243, 0.75);
+      --surface-hover: rgba(28, 27, 25, 0.06);
       --ink: #1C1B19;
       --ink-red: #B82924;
       --ink-muted: #5F5C55;
       --ink-faint: rgba(28, 27, 25, 0.24);
       --photo-mount: #FAF8F3;
       --vellum-sheet: #F6F3EC;
+      --folder-tab-bg: #EAE4D7;
+      --folder-body-bg: #EFECE3;
+      --img-well-bg: #EAE5D9;
+      --backdrop-bg: rgba(243, 239, 230, 0.84);
+      --modal-backdrop: rgba(243, 239, 230, 0.92);
+      --marker-label-color: #1A1918;
       --font-sans: 'Inter', -apple-system, sans-serif;
       --font-mono: 'Space Mono', monospace;
       --font-marker: 'Caveat', cursive;
+    }
+
+    /* ============================================================================
+       DARK CHARCOAL THEME (White Architectural Grid)
+       ============================================================================ */
+    body.theme-dark {
+      --paper-bg: #1E1F21;
+      --paper-grid-minor: rgba(255, 255, 255, 0.055);
+      --paper-grid-major: rgba(255, 255, 255, 0.13);
+      --header-grad-start: rgba(30, 31, 33, 0.96);
+      --header-grad-end: rgba(30, 31, 33, 0);
+      --surface-glass: rgba(40, 41, 44, 0.92);
+      --surface-action: rgba(40, 41, 44, 0.8);
+      --surface-hover: rgba(255, 255, 255, 0.1);
+      --ink: #F1EFEA;
+      --ink-red: #E04B44;
+      --ink-muted: #A6A39B;
+      --ink-faint: rgba(241, 239, 234, 0.24);
+      --photo-mount: #292A2D;
+      --vellum-sheet: #242528;
+      --folder-tab-bg: #323337;
+      --folder-body-bg: #292A2D;
+      --img-well-bg: #18191B;
+      --backdrop-bg: rgba(18, 19, 21, 0.82);
+      --modal-backdrop: rgba(18, 19, 21, 0.9);
+      --marker-label-color: #F1EFEA;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -32,6 +69,7 @@
       font-family: var(--font-sans);
       overflow: hidden;
       overscroll-behavior: none;
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
 
     body::before {
@@ -47,7 +85,7 @@
     header {
       position: fixed; top: 0; left: 0; right: 0; min-height: 58px; padding: 10px 28px;
       display: flex; align-items: center; justify-content: space-between; z-index: 500;
-      background: linear-gradient(to bottom, rgba(243, 239, 230, 0.96) 72%, rgba(243, 239, 230, 0));
+      background: linear-gradient(to bottom, var(--header-grad-start) 72%, var(--header-grad-end));
       pointer-events: none;
       gap: 10px;
     }
@@ -58,7 +96,7 @@
 
     nav.main-nav {
       pointer-events: auto; display: flex; align-items: center; gap: 4px;
-      background: rgba(250, 248, 243, 0.92); border: 0.75px solid var(--ink-faint); padding: 4px;
+      background: var(--surface-glass); border: 0.75px solid var(--ink-faint); padding: 4px;
     }
 
     .nav-btn {
@@ -72,7 +110,7 @@
 
     .desk-tools {
       display: flex; align-items: center; gap: 2px;
-      background: rgba(250, 248, 243, 0.92); border: 0.75px solid var(--ink-faint); padding: 3px;
+      background: var(--surface-glass); border: 0.75px solid var(--ink-faint); padding: 3px;
     }
 
     .tool-btn {
@@ -80,22 +118,28 @@
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; color: var(--ink); position: relative; transition: background 0.15s ease;
     }
-    .tool-btn:hover { background: rgba(28, 27, 25, 0.06); }
+    .tool-btn:hover { background: var(--surface-hover); }
     .tool-btn.active { background: var(--ink); color: var(--paper-bg); }
     .tool-btn.active svg { stroke: var(--paper-bg); }
 
     .marker-dot { width: 9px; height: 9px; border-radius: 50%; display: block; }
-    .marker-dot.black { background: #1C1B19; }
-    .marker-dot.red { background: #B82924; }
-    .tool-btn.active .marker-dot.black { box-shadow: 0 0 0 1.5px var(--paper-bg); }
+    .marker-dot.black { background: var(--ink); }
+    .marker-dot.red { background: var(--ink-red); }
+    .tool-btn.active .marker-dot.black { background: var(--paper-bg); box-shadow: 0 0 0 1.5px var(--paper-bg); }
     .tool-btn.active .marker-dot.red { box-shadow: 0 0 0 1.5px var(--paper-bg); }
 
     .action-link {
-      background: rgba(250, 248, 243, 0.75); border: 0.75px solid var(--ink-faint); padding: 6px 11px;
+      background: var(--surface-action); border: 0.75px solid var(--ink-faint); padding: 6px 11px;
       font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink); cursor: pointer;
-      white-space: nowrap;
+      white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .action-link:hover { border-color: var(--ink); background: rgba(28, 27, 25, 0.05); }
+    .action-link:hover { border-color: var(--ink); background: var(--surface-hover); }
+
+    .theme-toggle-btn {
+      padding: 6px 8px;
+      min-width: 30px;
+      height: 30px;
+    }
 
     .desk-hint {
       position: fixed; bottom: 14px; left: 28px; right: 28px;
@@ -120,7 +164,7 @@
       background: var(--photo-mount); border: 0.75px solid var(--ink);
       padding: 12px 22px; font-family: var(--font-mono); font-size: 11px;
       letter-spacing: 0.08em; color: var(--ink); cursor: pointer;
-      box-shadow: 0 8px 24px rgba(28, 27, 25, 0.12); transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); transition: all 0.2s ease;
     }
     .reload-desk-btn:hover { background: var(--ink); color: var(--paper-bg); }
     .reload-desk-sub {
@@ -136,19 +180,19 @@
 
     .sheet-body {
       width: 100%; height: 100%; position: relative; overflow: hidden;
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, background-color 0.28s ease;
     }
     .sheet:hover .sheet-body { transform: translateY(-2px); }
 
     .sheet.type-photo .sheet-body {
       background: var(--photo-mount); padding: 8px 8px 26px 8px;
-      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.14), 0 10px 22px -6px rgba(28, 27, 25, 0.2), 0 0 0 0.75px rgba(28, 27, 25, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 10px 22px -6px rgba(0, 0, 0, 0.25), 0 0 0 0.75px var(--ink-faint);
       clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
     }
 
     .sheet.type-doc .sheet-body {
       background: var(--vellum-sheet); padding: 7px 7px 18px 7px;
-      box-shadow: 0 2px 6px rgba(28, 27, 25, 0.12), 0 8px 18px -6px rgba(28, 27, 25, 0.17), 0 0 0 0.75px rgba(28, 27, 25, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 8px 18px -6px rgba(0, 0, 0, 0.22), 0 0 0 0.75px var(--ink-faint);
       clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
     }
 
@@ -156,15 +200,16 @@
       width: 100%; height: 100%; overflow: hidden; position: relative;
       display: flex; align-items: center; justify-content: center;
     }
-    .sheet.type-photo .img-well { background: var(--photo-mount); box-shadow: inset 0 0 0 0.75px rgba(28, 27, 25, 0.1); }
+    .sheet.type-photo .img-well { background: var(--photo-mount); box-shadow: inset 0 0 0 0.75px var(--ink-faint); }
     .sheet.type-doc .img-well { background: var(--vellum-sheet); }
 
     .img-well img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .sheet.type-doc img { mix-blend-mode: multiply; }
+    body.theme-dark .sheet.type-doc .img-well { background: #EFECE5; }
 
     .marker-title {
       position: absolute; bottom: 4px; left: 10px; right: 10px;
-      font-family: var(--font-marker); font-size: 15px; font-weight: 700; color: #1A1918;
+      font-family: var(--font-marker); font-size: 15px; font-weight: 700; color: var(--marker-label-color);
       transform: rotate(-0.6deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
@@ -182,7 +227,7 @@
     .sheet.is-transforming .cad-controls { opacity: 1; }
 
     .cad-controls::before {
-      content: ""; position: absolute; inset: -3px; border: 0.75px dashed rgba(28, 27, 25, 0.35); pointer-events: none;
+      content: ""; position: absolute; inset: -3px; border: 0.75px dashed var(--ink-faint); pointer-events: none;
     }
 
     .cad-close-btn {
@@ -257,8 +302,8 @@
     .puzzle-item.span-tall { grid-column: span 1; grid-row: span 2; }
     .puzzle-item.span-large { grid-column: span 2; grid-row: span 2; }
     .puzzle-item.span-sq { grid-column: span 1; grid-row: span 1; }
-    .puzzle-item.type-photo { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(28, 27, 25, 0.1), 0 0 0 0.75px rgba(28, 27, 25, 0.12); }
-    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 6px 6px 18px 6px; box-shadow: 0 2px 6px rgba(28, 27, 25, 0.08), 0 0 0 0.75px rgba(28, 27, 25, 0.16); }
+    .puzzle-item.type-photo { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 0.75px var(--ink-faint); }
+    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 6px 6px 18px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 0.75px var(--ink-faint); }
     .puzzle-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .puzzle-item .marker-title { bottom: 3px; left: 9px; font-size: 14px; }
     .puzzle-item .cad-title { bottom: 3px; left: 7px; font-size: 8px; }
@@ -271,16 +316,16 @@
       background: transparent; border: 0.75px solid var(--ink-faint); font-family: var(--font-mono);
       font-size: 10.5px; padding: 6px 12px; color: var(--ink-muted); cursor: pointer;
     }
-    .filter-btn.active, .filter-btn:hover { border-color: var(--ink); color: var(--ink); background: rgba(28, 27, 25, 0.05); }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--surface-hover); }
     .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
     .dossier-folder { cursor: pointer; position: relative; padding-top: 20px; transition: transform 0.25s ease; }
     .dossier-folder:hover { transform: translateY(-4px); }
     .folder-tab {
       position: absolute; top: 0; left: 0; height: 21px; padding: 0 14px;
-      background: #EAE4D7; border: 0.75px solid var(--ink-faint); border-bottom: none;
+      background: var(--folder-tab-bg); border: 0.75px solid var(--ink-faint); border-bottom: none;
       display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--ink);
     }
-    .folder-body { background: #EFECE3; border: 0.75px solid var(--ink-faint); padding: 14px; box-shadow: 0 6px 18px -6px rgba(28, 27, 25, 0.14); }
+    .folder-body { background: var(--folder-body-bg); border: 0.75px solid var(--ink-faint); padding: 14px; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.22); }
     .folder-thumb { width: 100%; aspect-ratio: 16 / 10; background: var(--photo-mount); padding: 7px; border: 0.5px solid var(--ink-faint); margin-bottom: 14px; overflow: hidden; }
     .folder-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .folder-meta-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); margin-bottom: 6px; }
@@ -288,14 +333,14 @@
     .folder-desc { font-size: 12.5px; line-height: 1.55; color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     /* OVERLAYS */
-    #focus-backdrop { position: fixed; inset: 0; background: rgba(243, 239, 230, 0.84); backdrop-filter: blur(5px); z-index: 800; display: none; }
+    #focus-backdrop { position: fixed; inset: 0; background: var(--backdrop-bg); backdrop-filter: blur(5px); z-index: 800; display: none; }
     #focus-stage { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; padding: 24px 16px; }
-    .focus-card { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 720px; width: 100%; padding: 16px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.24); max-height: 90vh; overflow-y: auto; }
-    .focus-img-wrap { width: 100%; max-height: 48vh; overflow: hidden; background: #EAE5D9; margin-bottom: 14px; border: 0.5px solid var(--ink-faint); }
+    .focus-card { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 720px; width: 100%; padding: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32); max-height: 90vh; overflow-y: auto; }
+    .focus-img-wrap { width: 100%; max-height: 48vh; overflow: hidden; background: var(--img-well-bg); margin-bottom: 14px; border: 0.5px solid var(--ink-faint); }
     .focus-img-wrap img { width: 100%; height: 100%; max-height: 48vh; object-fit: contain; display: block; }
     .focus-info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     .focus-kicker { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
-    .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
+    .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
     .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
@@ -308,19 +353,19 @@
     .folder-modal-inner { max-width: 1120px; margin: 0 auto; }
     .modal-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 0.75px solid var(--ink-faint); margin-bottom: 24px; position: sticky; top: 0; background: var(--paper-bg); z-index: 10; }
     .project-header-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 0.75px solid var(--ink-faint); }
-    .project-full-title { font-size: 26px; font-weight: 500; margin: 6px 0 12px 0; }
+    .project-full-title { font-size: 26px; font-weight: 500; margin: 6px 0 12px 0; color: var(--ink); }
     .project-full-desc { font-size: 14px; line-height: 1.7; color: var(--ink-muted); }
     .project-specs-table { display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-family: var(--font-mono); font-size: 11px; align-content: start; border-left: 0.75px solid var(--ink-faint); padding-left: 20px; }
     .spec-label { color: var(--ink-muted); }
     .spec-val { color: var(--ink); line-height: 1.45; }
     .project-plates-list { display: flex; flex-direction: column; gap: 36px; }
     .plate-figure { background: var(--photo-mount); border: 0.75px solid var(--ink-faint); padding: 12px; }
-    .plate-figure img { width: 100%; max-height: 76vh; object-fit: contain; display: block; background: #ECE8DE; }
+    .plate-figure img { width: 100%; max-height: 76vh; object-fit: contain; display: block; background: var(--img-well-bg); }
     .plate-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
     .plate-caption-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    #studio-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(243, 239, 230, 0.92); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
-    .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 26px; box-shadow: 0 24px 60px rgba(28, 27, 25, 0.2); }
+    #studio-modal { position: fixed; inset: 0; z-index: 1200; background: var(--modal-backdrop); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .studio-sheet { background: var(--photo-mount); border: 0.75px solid var(--ink); max-width: 620px; width: 100%; padding: 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
     .studio-bio { font-size: 14px; line-height: 1.75; color: var(--ink); margin: 16px 0 22px 0; }
     .studio-links { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 0.75px solid var(--ink-faint); }
     .studio-links a { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); text-decoration: none; border: 0.75px solid var(--ink-faint); padding: 8px 12px; }
@@ -347,6 +392,7 @@
         font-size: 10px;
       }
       .action-link { padding: 5px 8px; font-size: 9.5px; }
+      .theme-toggle-btn { height: 26px; min-width: 26px; padding: 4px 6px; }
       .tool-btn { width: 24px; height: 22px; }
       .desk-hint {
         left: 14px; right: 14px; bottom: 10px;
@@ -408,7 +454,7 @@
             <path d="M3 2L13 8L8 9.5L6.5 14.5L3 2Z"/>
           </svg>
         </button>
-        <button class="tool-btn" id="tool-black" onclick="setDeskTool('black')" title="Black Felt Marker">
+        <button class="tool-btn" id="tool-black" onclick="setDeskTool('black')" title="Primary Marker">
           <span class="marker-dot black"></span>
         </button>
         <button class="tool-btn" id="tool-red" onclick="setDeskTool('red')" title="Red Felt Marker">
@@ -420,6 +466,19 @@
           </svg>
         </button>
       </div>
+
+      <button class="action-link theme-toggle-btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Paper / Charcoal Theme">
+        <svg id="theme-icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="theme-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
 
       <button class="action-link" id="btn-shuffle" onclick="shuffleDesk()">SHUFFLE</button>
       <button class="action-link" onclick="openStudioModal()">STUDIO / CONTACT</button>
@@ -643,6 +702,34 @@
             { type: "doc", caption: "05 — Darband Street Elevation Drawing", span: "sq", src: "images/project-06/doc-05.jpg" },
             { type: "photo", caption: "10 — Office Entrance Interior with Water Feature", span: "sq", src: "images/project-06/photo-10.jpg" }
           ]
+        },
+        {
+          id: "PRJ-07",
+          title: "GAP Office Building (Commercial Zone)",
+          category: "OFFICE + COMMERCIAL",
+          studioLabel: "STUDIO",
+          studio: "Hadi Teherani Architects (Tehran Office)",
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Niavaran, Tehran, Iran",
+          year: "2019",
+          area: "Commercial Area: ~3,500 m²",
+          status: "Under Construction",
+          summary: "The ~3,500 m² commercial zone of the GAP Office Building in Niavaran, Tehran, spanning three active levels: a basement food court, a ground-floor retail lobby sculpted by an enveloping timber shell, and a first-floor restaurant with a private terrace connected by a dramatic escalator sequence.",
+          sheets: [
+            { type: "photo", caption: "01 — Exterior Street View — South Facade", span: "large", src: "images/project-07/photo-01.jpg" },
+            { type: "photo", caption: "02 — Exterior Street View — South Facade Study", span: "wide", src: "images/project-07/photo-02.jpg" },
+            { type: "photo", caption: "03 — Exterior Street View — South Elevation Perspective", span: "sq", src: "images/project-07/photo-03.jpg" },
+            { type: "photo", caption: "04 — Exterior View — Building Entrance & Commercial Zone", span: "wide", src: "images/project-07/photo-04.jpg" },
+            { type: "photo", caption: "05 — Interior Render — Entrance Lobby & Retail Zone", span: "tall", src: "images/project-07/photo-05.jpg" },
+            { type: "doc", caption: "01 — Basement Level Plan (Food Court)", span: "wide", src: "images/project-07/doc-01.jpg" },
+            { type: "photo", caption: "06 — Interior Render — Escalators Leading to Restaurant Entrance", span: "sq", src: "images/project-07/photo-06.jpg" },
+            { type: "photo", caption: "07 — Interior Render — Basement Food Court", span: "large", src: "images/project-07/photo-07.jpg" },
+            { type: "photo", caption: "08 — Interior Render — Food Court Seating Study", span: "wide", src: "images/project-07/photo-08.jpg" },
+            { type: "doc", caption: "02 — Ground Floor Plan (Lobby & Commercial)", span: "wide", src: "images/project-07/doc-02.jpg" },
+            { type: "photo", caption: "09 — Interior Render — Food Court Atmosphere", span: "sq", src: "images/project-07/photo-09.jpg" },
+            { type: "photo", caption: "10 — 360° Animation — Ground Floor Timber Shell & Entrance", span: "large", src: "images/project-07/photo-10.gif" },
+            { type: "doc", caption: "03 — First Floor Plan (Restaurant & Private Terrace)", span: "sq", src: "images/project-07/doc-03.jpg" }
+          ]
         }
       ]
     };
@@ -653,6 +740,32 @@
     let currentTool = 'select';
     let lastOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
 
+    /* ============================================================================
+       THEME TOGGLE (MILKY PAPER / DARK CHARCOAL)
+       ============================================================================ */
+    function applyTheme(isDark) {
+      document.body.classList.toggle('theme-dark', isDark);
+      document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+    }
+
+    function toggleTheme() {
+      const isDark = !document.body.classList.contains('theme-dark');
+      applyTheme(isDark);
+      try { localStorage.setItem('dbmo_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    (function initTheme() {
+      try {
+        if (localStorage.getItem('dbmo_theme') === 'dark') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+    })();
+
+    /* ============================================================================
+       VIEWPORT METRICS (16 SHEETS ON DESKTOP, 7-8 ON MOBILE)
+       ============================================================================ */
     function getDeskMetrics() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -662,10 +775,10 @@
       if (!isMobile) {
         return {
           vw, vh, isMobile: false, isPortrait,
-          maxSheets: 12,
-          baseArea: 66000,
-          maxW: Math.min(430, vw * 0.40),
-          maxH: Math.min(390, vh * 0.45),
+          maxSheets: 16,
+          baseArea: 56000,
+          maxW: Math.min(400, vw * 0.36),
+          maxH: Math.min(360, vh * 0.42),
           minResizeW: 140,
           maxResizeW: 760,
           padLeft: Math.max(40, vw * 0.07),
@@ -764,13 +877,18 @@
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+      const isDark = document.body.classList.contains('theme-dark');
 
       if (currentTool === 'eraser') {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.lineWidth = 26;
       } else {
         ctx.globalCompositeOperation = 'source-over';
-        ctx.strokeStyle = currentTool === 'red' ? '#B82924' : '#1C1B19';
+        if (currentTool === 'red') {
+          ctx.strokeStyle = isDark ? '#E04B44' : '#B82924';
+        } else {
+          ctx.strokeStyle = isDark ? '#F1EFEA' : '#1C1B19';
+        }
         ctx.lineWidth = 2.6;
       }
 
@@ -895,8 +1013,8 @@
       deskSelection.forEach((item, i) => {
         const el = document.createElement('div');
         el.className = `sheet type-${item.type}`;
-        const w = m.isMobile ? 165 : 270;
-        const h = m.isMobile ? 145 : 230;
+        const w = m.isMobile ? 165 : 250;
+        const h = m.isMobile ? 145 : 210;
 
         const availW = Math.max(40, m.vw - w - m.padLeft - m.padRight);
         const availH = Math.max(40, m.vh - h - m.padTop - m.padBottom);
@@ -956,8 +1074,8 @@
           <div class="cad-angle-overlay">
             <div class="angle-readout">∠ ${angle}°</div>
             <svg width="54" height="22" viewBox="0 0 54 22">
-              <path d="M 4 20 A 26 26 0 0 1 50 20" fill="none" stroke="#1C1B19" stroke-width="0.75" stroke-dasharray="2 2"/>
-              <line x1="27" y1="22" x2="27" y2="4" stroke="#1C1B19" stroke-width="0.75"/>
+              <path d="M 4 20 A 26 26 0 0 1 50 20" fill="none" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2 2"/>
+              <line x1="27" y1="22" x2="27" y2="4" stroke="currentColor" stroke-width="0.75"/>
             </svg>
           </div>
         `;

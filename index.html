@@ -336,9 +336,23 @@
     .focus-img-wrap { width: 100%; max-height: 48vh; overflow: hidden; background: var(--img-well-bg); margin-bottom: 14px; border: 0.5px solid var(--ink-faint); }
     .focus-img-wrap img { width: 100%; height: 100%; max-height: 48vh; object-fit: contain; display: block; }
     .focus-info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .focus-kicker { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
-    .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
-    .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+    .focus-info-main { flex: 1; min-width: 0; }
+    .focus-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .focus-kicker .photo-credit-link {
+      text-transform: none;
+    }
+    .focus-title { font-size: 18px; font-weight: 500; margin-bottom: 5px; color: var(--ink); }
+    .focus-summary { font-size: 13px; line-height: 1.55; color: var(--ink-muted); margin-top: 8px; }
     .focus-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 
     /* Subtle Photographer & Collaborator Credit Hyperlinks */
@@ -351,12 +365,10 @@
     }
     .focus-studio-line {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 10.5px;
       color: var(--ink-muted);
       letter-spacing: 0.03em;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 0.75px solid var(--ink-faint);
+      margin-bottom: 2px;
     }
     .photo-credit-link,
     .spec-link {
@@ -1310,7 +1322,14 @@
       const articleBtnHtml = item.link
         ? `<a class="btn-article" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel || 'READ ARTICLE →'}</a>`
         : '';
-      const creditHtml = renderCreditHtml(item);
+
+      const inlineCredit = item.creditName
+        ? (item.creditUrl
+            ? ` · Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a>`
+            : ` · Photo: ${item.creditName}`)
+        : '';
+
+      const shortSheetLabel = item.caption.split(' — ')[0];
       const studioLabel = item.project.studioLabel || 'STUDIO';
       const studioLineHtml = item.project.studio
         ? `<div class="focus-studio-line"><span>${studioLabel}:</span> ${item.project.studio}</div>`
@@ -1319,12 +1338,11 @@
       card.innerHTML = `
         <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
         <div class="focus-info-row">
-          <div>
-            <div class="focus-kicker">${item.project.id} · ${item.project.location} · ${item.project.year} — ${item.caption}</div>
-            ${creditHtml}
+          <div class="focus-info-main">
+            <div class="focus-kicker">${item.project.id} · ${item.project.year} · ${shortSheetLabel}${inlineCredit}</div>
             <h2 class="focus-title">${item.project.title}</h2>
-            <p class="focus-summary">${item.project.summary}</p>
             ${studioLineHtml}
+            <p class="focus-summary">${item.project.summary}</p>
           </div>
           <div class="focus-actions">
             ${articleBtnHtml}

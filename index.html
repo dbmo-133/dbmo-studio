@@ -341,9 +341,9 @@
       font-family: var(--font-mono);
       font-size: 10px;
       color: var(--ink-muted);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -605,7 +605,7 @@
           title: "Bamdad Villa",
           category: "RESIDENTIAL VILLA",
           studioLabel: "COLLABORATION",
-          studio: 'In Cooperation with <a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a>',
+          studio: '<a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a>',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Nashtaroud, Mazandaran, Iran",
           year: "2019",
@@ -663,7 +663,7 @@
           title: "Kerman Azadi Square Open Competition",
           category: "PUBLIC SQUARE",
           studioLabel: "COLLABORATION",
-          studio: 'In Cooperation with <a class="spec-link" href="https://metamorphosismethod.com/" target="_blank" rel="noopener">Metamorphosis Method</a> (Amirhosein Taheri) &amp; Behzad Khorram',
+          studio: '<a class="spec-link" href="https://metamorphosismethod.com/" target="_blank" rel="noopener">Metamorphosis Method</a> (Amirhosein Taheri) &amp; Behzad Khorram',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Azadi Square, Kerman, Iran",
           year: "2019",
@@ -692,7 +692,7 @@
           title: "Post-JCPOA Tower: Crypto-Park",
           category: "HYBRID / COMPETITION CONCEPT",
           studioLabel: "COLLABORATION",
-          studio: 'In Cooperation with <a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a> &amp; Illia Attarpour',
+          studio: '<a class="spec-link" href="https://Raamt.in" target="_blank" rel="noopener">Ramtin Taherian</a> &amp; Illia Attarpour',
           role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
           location: "Abbas Abad Hill, Tehran, Iran",
           year: "2019",
@@ -1329,17 +1329,17 @@
             : ` · Photo: ${item.creditName}`)
         : '';
 
-      const shortSheetLabel = item.caption.split(' — ')[0];
+      const cleanDesc = item.caption.replace(/^\d+\s*—\s*/, '');
       const studioLabel = item.project.studioLabel || 'STUDIO';
       const studioLineHtml = item.project.studio
         ? `<div class="focus-studio-line"><span>${studioLabel}:</span> ${item.project.studio}</div>`
         : '';
 
       card.innerHTML = `
-        <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
+        <div class="focus-img-wrap"><img src="${item.src}" alt="${cleanDesc}" /></div>
         <div class="focus-info-row">
           <div class="focus-info-main">
-            <div class="focus-kicker">${item.project.id} · ${item.project.year} · ${shortSheetLabel}${inlineCredit}</div>
+            <div class="focus-kicker">${cleanDesc}${inlineCredit}</div>
             <h2 class="focus-title">${item.project.title}</h2>
             ${studioLineHtml}
             <p class="focus-summary">${item.project.summary}</p>

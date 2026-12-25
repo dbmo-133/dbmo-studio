@@ -349,6 +349,15 @@
       letter-spacing: 0.04em;
       margin-top: 4px;
     }
+    .focus-studio-line {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 0.75px solid var(--ink-faint);
+    }
     .photo-credit-link,
     .spec-link {
       color: inherit;
@@ -592,19 +601,19 @@
           status: "Built",
           summary: "A 400 m² coastal residential villa in Nashtaroud, Mazandaran, organized around a double-height central courtyard and garden void that brings northern Caspian daylight, cross-ventilation, and lush greenery deep into the living spaces.",
           sheets: [
-            { type: "photo", caption: "01 — Exterior View from Southwest — Photo: Deed Studio", span: "large", src: "images/project-02/photo-01.jpg" },
-            { type: "photo", caption: "02 — West Entrance Facade — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-02.jpg" },
+            { type: "photo", caption: "01 — Exterior View from Southwest", span: "large", src: "images/project-02/photo-01.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
+            { type: "photo", caption: "02 — West Entrance Facade", span: "wide", src: "images/project-02/photo-02.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "doc", caption: "01 — Ground Floor Architectural Plan", span: "tall", src: "images/project-02/doc-01.jpg" },
-            { type: "photo", caption: "03 — South Elevation & Garden — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-03.jpg" },
-            { type: "photo", caption: "04 — Central Courtyard Patio (Ground Level) — Photo: Deed Studio", span: "tall", src: "images/project-02/photo-04.jpg" },
+            { type: "photo", caption: "03 — South Elevation & Garden", span: "sq", src: "images/project-02/photo-03.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
+            { type: "photo", caption: "04 — Central Courtyard Patio (Ground Level)", span: "tall", src: "images/project-02/photo-04.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "doc", caption: "02 — First Floor Architectural Plan", span: "wide", src: "images/project-02/doc-02.jpg" },
-            { type: "photo", caption: "05 — Central Courtyard Patio (First Level) — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-05.jpg" },
-            { type: "photo", caption: "06 — Central Patio & Void Perspective — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-06.jpg" },
+            { type: "photo", caption: "05 — Central Courtyard Patio (First Level)", span: "sq", src: "images/project-02/photo-05.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
+            { type: "photo", caption: "06 — Central Patio & Void Perspective", span: "wide", src: "images/project-02/photo-06.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "doc", caption: "03 — Architectural Sections & Elevations", span: "wide", src: "images/project-02/doc-03.jpg" },
-            { type: "photo", caption: "07 — Ground Floor Sun Terrace — Photo: Deed Studio", span: "sq", src: "images/project-02/photo-07.jpg" },
-            { type: "photo", caption: "08 — First Floor Living Space — Photo: Deed Studio", span: "large", src: "images/project-02/photo-08.jpg" },
+            { type: "photo", caption: "07 — Ground Floor Sun Terrace", span: "sq", src: "images/project-02/photo-07.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
+            { type: "photo", caption: "08 — First Floor Living Space", span: "large", src: "images/project-02/photo-08.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "doc", caption: "04 — Spatial Organization & Central Courtyard Diagram", span: "sq", src: "images/project-02/doc-04.jpg" },
-            { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard — Photo: Deed Studio", span: "wide", src: "images/project-02/photo-09.jpg" }
+            { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard", span: "wide", src: "images/project-02/photo-09.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" }
           ]
         },
         {
@@ -689,6 +698,7 @@
             { type: "photo", caption: "05 — Featured on ArchDaily", span: "sq", src: "images/project-05/photo-05.jpg", link: "https://www.archdaily.com/918389/tehran-skyscraper-combines-cryptocurrency-mining-with-vertical-water-park", linkLabel: "READ ON ARCHDAILY →" },
             { type: "doc", caption: "04 — Elements of Proposed Tower", span: "sq", src: "images/project-05/doc-04.jpg" },
             { type: "photo", caption: "06 — Featured on Designboom", span: "sq", src: "images/project-05/photo-06.jpg", link: "https://www.designboom.com/architecture/post-jcpoa-tower-crypto-park-water-theme-park-cryptocurrency-mining-tehran-iran-06-01-2019/", linkLabel: "READ ON DESIGNBOOM →" },
+            { type: "photo", caption: "07 — Architectural Concept Animation (Loop)", span: "large", src: "images/project-05/photo-07.gif" },
             { type: "doc", caption: "05 — Section / Mining Fields & Water Amusement Parks", span: "wide", src: "images/project-05/doc-05.jpg" }
           ]
         },
@@ -1301,6 +1311,10 @@
         ? `<a class="btn-article" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel || 'READ ARTICLE →'}</a>`
         : '';
       const creditHtml = renderCreditHtml(item);
+      const studioLabel = item.project.studioLabel || 'STUDIO';
+      const studioLineHtml = item.project.studio
+        ? `<div class="focus-studio-line"><span>${studioLabel}:</span> ${item.project.studio}</div>`
+        : '';
 
       card.innerHTML = `
         <div class="focus-img-wrap"><img src="${item.src}" alt="${item.caption}" /></div>
@@ -1310,6 +1324,7 @@
             ${creditHtml}
             <h2 class="focus-title">${item.project.title}</h2>
             <p class="focus-summary">${item.project.summary}</p>
+            ${studioLineHtml}
           </div>
           <div class="focus-actions">
             ${articleBtnHtml}

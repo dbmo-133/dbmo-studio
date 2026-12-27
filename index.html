@@ -868,6 +868,34 @@
             { type: "photo", caption: "23 — Junior Master Bathroom", span: "sq", src: "images/project-10/photo-23.jpg" },
             { type: "photo", caption: "24 — Junior Master Bathroom Detail", span: "tall", src: "images/project-10/photo-24.jpg" }
           ]
+        },
+        {
+          id: "PRJ-11",
+          title: "Mirdamad Office Renovation",
+          category: "OFFICE",
+          studioLabel: "STUDIO",
+          studio: '<a class="spec-link" href="https://www.linkedin.com/company/path-architects" target="_blank" rel="noopener">PATH Architects</a>',
+          role: "Project Manager",
+          location: "Mirdamad, Tehran, Iran",
+          year: "2022",
+          area: "80 m²",
+          status: "Built",
+          summary: "An 80 m² built office renovation in Mirdamad, Tehran, for Mirash Office. Organized around a calm central void and a sculptural water feature, the interior integrates gallery-like display walls showcasing original artworks with serene workspace zones and a welcoming lobby.",
+          sheets: [
+            { type: "photo", caption: "01 — Office Void & Water Feature", span: "large", src: "images/project-11/photo-01.jpg", creditName: "Arash Dadmand", artistName: "Sadegh Khalifeh" },
+            { type: "photo", caption: "02 — Mirash Office & Central Void", span: "wide", src: "images/project-11/photo-02.jpg", creditName: "Arash Dadmand" },
+            { type: "photo", caption: "03 — Mirash Office Interior", span: "sq", src: "images/project-11/photo-03.jpg", creditName: "Arash Dadmand", artistName: "Sadegh Khalifeh" },
+            { type: "photo", caption: "04 — Office Interior & Artwork Display", span: "wide", src: "images/project-11/photo-04.jpg", creditName: "Arash Dadmand", artistName: "Sadegh Khalifeh" },
+            { type: "photo", caption: "05 — Lobby Space", span: "tall", src: "images/project-11/photo-05.jpg", creditName: "Arash Dadmand", artistName: "Sadegh Khalifeh" },
+            { type: "photo", caption: "06 — Lobby & Water Feature", span: "wide", src: "images/project-11/photo-06.jpg", creditName: "Arash Dadmand" },
+            { type: "doc", caption: "01 — Office Floor Plan", span: "wide", src: "images/project-11/doc-01.jpg" },
+            { type: "doc", caption: "02 — Explanatory Void Space Diagram", span: "tall", src: "images/project-11/doc-02.jpg" },
+            { type: "doc", caption: "03 — Section A — Main Workspace & Central Void", span: "wide", src: "images/project-11/doc-03.jpg" },
+            { type: "doc", caption: "04 — Section B — Lobby Entry & Water Feature", span: "wide", src: "images/project-11/doc-04.jpg" },
+            { type: "doc", caption: "05 — Section C — Interior Elevation & Display Wall", span: "wide", src: "images/project-11/doc-05.jpg" },
+            { type: "doc", caption: "06 — Section D — Spatial Continuity Across Zones", span: "wide", src: "images/project-11/doc-06.jpg" },
+            { type: "doc", caption: "07 — Section E — Ceiling Height & Daylight Study", span: "wide", src: "images/project-11/doc-07.jpg" }
+          ]
         }
       ]
     };
@@ -879,11 +907,19 @@
     let lastOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
 
     function renderCreditHtml(item) {
-      if (!item.creditName) return '';
-      if (item.creditUrl) {
-        return `<div class="photo-credit-line">Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a></div>`;
+      let parts = [];
+      if (item.creditName) {
+        parts.push(item.creditUrl
+          ? `Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a>`
+          : `Photo: ${item.creditName}`);
       }
-      return `<div class="photo-credit-line">Photo: ${item.creditName}</div>`;
+      if (item.artistName) {
+        parts.push(item.artistUrl
+          ? `Artwork: <a class="photo-credit-link" href="${item.artistUrl}" target="_blank" rel="noopener">${item.artistName}</a>`
+          : `Artwork: ${item.artistName}`);
+      }
+      if (!parts.length) return '';
+      return `<div class="photo-credit-line">${parts.join(' · ')}</div>`;
     }
 
     function applyTheme(isDark) {
@@ -1388,11 +1424,18 @@
         ? `<a class="btn-article" href="${item.link}" target="_blank" rel="noopener">${item.linkLabel || 'READ ARTICLE →'}</a>`
         : '';
 
-      const inlineCredit = item.creditName
-        ? (item.creditUrl
-            ? ` · Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a>`
-            : ` · Photo: ${item.creditName}`)
-        : '';
+      let inlineCredits = [];
+      if (item.creditName) {
+        inlineCredits.push(item.creditUrl
+          ? `Photo: <a class="photo-credit-link" href="${item.creditUrl}" target="_blank" rel="noopener">${item.creditName}</a>`
+          : `Photo: ${item.creditName}`);
+      }
+      if (item.artistName) {
+        inlineCredits.push(item.artistUrl
+          ? `Artwork: <a class="photo-credit-link" href="${item.artistUrl}" target="_blank" rel="noopener">${item.artistName}</a>`
+          : `Artwork: ${item.artistName}`);
+      }
+      const inlineCreditStr = inlineCredits.length ? ` · ${inlineCredits.join(' · ')}` : '';
 
       const cleanDesc = item.caption.replace(/^\d+\s*—\s*/, '');
       const studioLabel = item.project.studioLabel || 'STUDIO';
@@ -1404,7 +1447,7 @@
         <div class="focus-img-wrap"><img src="${item.src}" alt="${cleanDesc}" /></div>
         <div class="focus-info-row">
           <div class="focus-info-main">
-            <div class="focus-kicker">${cleanDesc}${inlineCredit}</div>
+            <div class="focus-kicker">${cleanDesc}${inlineCreditStr}</div>
             <h2 class="focus-title">${item.project.title}</h2>
             ${studioLineHtml}
             <p class="focus-summary">${item.project.summary}</p>

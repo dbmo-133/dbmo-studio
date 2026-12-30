@@ -288,22 +288,41 @@
     }
 
     /* INDEX VIEW */
-    #view-index { position: fixed; inset: 0; padding: 76px 28px 48px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
-    .puzzle-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      grid-auto-rows: 145px; grid-auto-flow: dense; gap: 16px; max-width: 1440px; margin: 0 auto;
+    #view-index { position: fixed; inset: 0; padding: 80px 28px 64px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
+    .index-groups-wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+    .index-project-group { display: flex; flex-direction: column; gap: 14px; }
+    .index-group-header {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      padding-bottom: 8px; border-bottom: 0.75px solid var(--ink-faint);
+      font-family: var(--font-mono); cursor: pointer;
     }
-    .puzzle-item { cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s ease; }
+    .index-group-header:hover .index-group-title { text-decoration: underline; text-underline-offset: 4px; }
+    .index-group-title { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: 0.03em; }
+    .index-group-meta { font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+
+    .puzzle-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      grid-auto-rows: 150px; grid-auto-flow: dense; gap: 14px;
+    }
+    .puzzle-item { cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s ease; display: flex; flex-direction: column; }
     .puzzle-item:hover { transform: translateY(-3px); z-index: 5; }
     .puzzle-item.span-wide { grid-column: span 2; grid-row: span 1; }
     .puzzle-item.span-tall { grid-column: span 1; grid-row: span 2; }
     .puzzle-item.span-large { grid-column: span 2; grid-row: span 2; }
     .puzzle-item.span-sq { grid-column: span 1; grid-row: span 1; }
-    .puzzle-item.type-photo { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 0.75px var(--ink-faint); }
-    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 6px 6px 18px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 0.75px var(--ink-faint); }
-    .puzzle-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .puzzle-item .marker-title { bottom: 3px; left: 9px; font-size: 14px; }
-    .puzzle-item .cad-title { bottom: 3px; left: 7px; font-size: 8px; }
+    .puzzle-item.type-photo { background: var(--photo-mount); padding: 7px 7px 24px 7px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 0.75px var(--ink-faint); }
+    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 7px 7px 20px 7px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 0.75px var(--ink-faint); }
+    .puzzle-img-box {
+      width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .puzzle-item.type-photo .puzzle-img-box { background: var(--img-well-bg); }
+    .puzzle-item.type-doc .puzzle-img-box { background: #FAF8F3; }
+    body.theme-dark .puzzle-item.type-doc .puzzle-img-box { background: #EFECE5; }
+    .puzzle-item.type-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .puzzle-item.type-doc img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
+    .puzzle-item .marker-title { bottom: 3px; left: 9px; font-size: 13.5px; }
+    .puzzle-item .cad-title { bottom: 4px; left: 8px; right: 8px; font-size: 8px; }
 
     /* PROJECTS VIEW */
     #view-projects { position: fixed; inset: 0; padding: 82px 28px 56px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
@@ -440,7 +459,9 @@
       }
       .desk-hint span:last-child { display: none; }
 
-      #view-index { padding: 96px 14px 36px 14px; }
+      #view-index { padding: 98px 14px 40px 14px; }
+      .index-groups-wrap { gap: 32px; }
+      .index-group-header { flex-direction: column; gap: 3px; }
       .puzzle-grid {
         grid-template-columns: repeat(2, 1fr);
         grid-auto-rows: 130px;
@@ -535,7 +556,7 @@
   </div>
 
   <section id="view-index">
-    <div class="puzzle-grid" id="puzzle-grid"></div>
+    <div class="index-groups-wrap" id="index-groups-wrap"></div>
   </section>
 
   <section id="view-projects">
@@ -631,17 +652,17 @@
           sheets: [
             { type: "photo", caption: "01 — Exterior View from Southwest", span: "large", src: "images/project-02/photo-01.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "photo", caption: "02 — West Entrance Facade", span: "wide", src: "images/project-02/photo-02.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
-            { type: "doc", caption: "01 — Ground Floor Architectural Plan", span: "tall", src: "images/project-02/doc-01.jpg" },
             { type: "photo", caption: "03 — South Elevation & Garden", span: "sq", src: "images/project-02/photo-03.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "photo", caption: "04 — Central Courtyard Patio (Ground Level)", span: "tall", src: "images/project-02/photo-04.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
-            { type: "doc", caption: "02 — First Floor Architectural Plan", span: "wide", src: "images/project-02/doc-02.jpg" },
             { type: "photo", caption: "05 — Central Courtyard Patio (First Level)", span: "sq", src: "images/project-02/photo-05.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "photo", caption: "06 — Central Patio & Void Perspective", span: "wide", src: "images/project-02/photo-06.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
-            { type: "doc", caption: "03 — Architectural Sections & Elevations", span: "wide", src: "images/project-02/doc-03.jpg" },
             { type: "photo", caption: "07 — Ground Floor Sun Terrace", span: "sq", src: "images/project-02/photo-07.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
             { type: "photo", caption: "08 — First Floor Living Space", span: "large", src: "images/project-02/photo-08.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
-            { type: "doc", caption: "04 — Spatial Organization & Central Courtyard Diagram", span: "sq", src: "images/project-02/doc-04.jpg" },
-            { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard", span: "wide", src: "images/project-02/photo-09.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" }
+            { type: "photo", caption: "09 — Ground Living Area Looking Toward Patio & Yard", span: "wide", src: "images/project-02/photo-09.jpg", creditName: "Deed Studio", creditUrl: "https://deedstudio.com/" },
+            { type: "doc", caption: "01 — Ground Floor Architectural Plan", span: "tall", src: "images/project-02/doc-01.jpg" },
+            { type: "doc", caption: "02 — First Floor Architectural Plan", span: "wide", src: "images/project-02/doc-02.jpg" },
+            { type: "doc", caption: "03 — Architectural Sections & Elevations", span: "wide", src: "images/project-02/doc-03.jpg" },
+            { type: "doc", caption: "04 — Spatial Organization & Central Courtyard Diagram", span: "sq", src: "images/project-02/doc-04.jpg" }
           ]
         },
         {
@@ -660,18 +681,18 @@
             { type: "doc", caption: "01 — Architectural Concept Animation (Loop)", span: "large", src: "images/project-03/doc-01.gif" },
             { type: "photo", caption: "01 — Exterior Street View — North Facade", span: "large", src: "images/project-03/photo-01.jpg" },
             { type: "photo", caption: "02 — Second Floor Collaborative Interior", span: "wide", src: "images/project-03/photo-02.jpg" },
-            { type: "doc", caption: "02 — Isometric Spatial Organization", span: "tall", src: "images/project-03/doc-02.jpg" },
             { type: "photo", caption: "03 — Second Floor Workspace & Lounge", span: "sq", src: "images/project-03/photo-03.jpg" },
-            { type: "doc", caption: "03 — Interior Mirrored Glass Facade Reflection Diagram", span: "wide", src: "images/project-03/doc-03.jpg" },
             { type: "photo", caption: "04 — Architectural Cross Section", span: "wide", src: "images/project-03/photo-04.jpg" },
             { type: "photo", caption: "05 — Roof Terrace & Outdoor Gathering Deck", span: "sq", src: "images/project-03/photo-05.jpg" },
             { type: "photo", caption: "06 — Interior Mezzanine Balconies", span: "tall", src: "images/project-03/photo-06.jpg" },
             { type: "photo", caption: "07 — Aerial Perspective Overview", span: "large", src: "images/project-03/photo-07.jpg" },
-            { type: "doc", caption: "04 — Second Floor Architectural Plan", span: "wide", src: "images/project-03/doc-04.jpg" },
             { type: "photo", caption: "08 — Third Floor Studio & Seminar Space", span: "sq", src: "images/project-03/photo-08.jpg" },
             { type: "photo", caption: "09 — Third Floor Interior Study", span: "wide", src: "images/project-03/photo-09.jpg" },
-            { type: "doc", caption: "05 — Roof Level Architectural Plan", span: "sq", src: "images/project-03/doc-05.jpg" },
-            { type: "photo", caption: "10 — Second Floor Gallery & Circulation", span: "sq", src: "images/project-03/photo-10.jpg" }
+            { type: "photo", caption: "10 — Second Floor Gallery & Circulation", span: "sq", src: "images/project-03/photo-10.jpg" },
+            { type: "doc", caption: "02 — Isometric Spatial Organization", span: "tall", src: "images/project-03/doc-02.jpg" },
+            { type: "doc", caption: "03 — Interior Mirrored Glass Facade Reflection Diagram", span: "wide", src: "images/project-03/doc-03.jpg" },
+            { type: "doc", caption: "04 — Second Floor Architectural Plan", span: "wide", src: "images/project-03/doc-04.jpg" },
+            { type: "doc", caption: "05 — Roof Level Architectural Plan", span: "sq", src: "images/project-03/doc-05.jpg" }
           ]
         },
         {
@@ -689,18 +710,18 @@
           sheets: [
             { type: "photo", caption: "01 — Urban View & Surrounding Cityscape", span: "large", src: "images/project-04/photo-01.jpg" },
             { type: "photo", caption: "02 — Human Eye-Level Perspective from Street", span: "wide", src: "images/project-04/photo-02.jpg" },
-            { type: "doc", caption: "01 — Site Plan of the Monument in Azadi Square", span: "tall", src: "images/project-04/doc-01.jpg" },
             { type: "photo", caption: "03 — Drone View at Mid-Level Elevation", span: "wide", src: "images/project-04/photo-03.jpg" },
-            { type: "doc", caption: "02 — Design Process Diagram Based on Site Forces", span: "sq", src: "images/project-04/doc-02.jpg" },
             { type: "photo", caption: "04 — Architectural Section AA", span: "wide", src: "images/project-04/photo-04.jpg" },
             { type: "photo", caption: "05 — Architectural Section BB", span: "wide", src: "images/project-04/photo-05.jpg" },
-            { type: "doc", caption: "03 — Scale Comparison with Urban Monuments", span: "wide", src: "images/project-04/doc-03.jpg" },
             { type: "photo", caption: "06 — South Elevation", span: "sq", src: "images/project-04/photo-06.jpg" },
             { type: "photo", caption: "07 — East Elevation", span: "sq", src: "images/project-04/photo-07.jpg" },
-            { type: "doc", caption: "04 — Floor Plan at Level +5.20", span: "tall", src: "images/project-04/doc-04.jpg" },
             { type: "photo", caption: "08 — Interior Public Gathering Space", span: "large", src: "images/project-04/photo-08.jpg" },
-            { type: "doc", caption: "05 — Floor Plan at Level +17.20", span: "sq", src: "images/project-04/doc-05.jpg" },
-            { type: "photo", caption: "09 — Urban Access Ramps to the Monument", span: "wide", src: "images/project-04/photo-09.jpg" }
+            { type: "photo", caption: "09 — Urban Access Ramps to the Monument", span: "wide", src: "images/project-04/photo-09.jpg" },
+            { type: "doc", caption: "01 — Site Plan of the Monument in Azadi Square", span: "tall", src: "images/project-04/doc-01.jpg" },
+            { type: "doc", caption: "02 — Design Process Diagram Based on Site Forces", span: "sq", src: "images/project-04/doc-02.jpg" },
+            { type: "doc", caption: "03 — Scale Comparison with Urban Monuments", span: "wide", src: "images/project-04/doc-03.jpg" },
+            { type: "doc", caption: "04 — Floor Plan at Level +5.20", span: "tall", src: "images/project-04/doc-04.jpg" },
+            { type: "doc", caption: "05 — Floor Plan at Level +17.20", span: "sq", src: "images/project-04/doc-05.jpg" }
           ]
         },
         {
@@ -718,15 +739,15 @@
           sheets: [
             { type: "photo", caption: "01 — Main Shot of Proposed Tower", span: "large", src: "images/project-05/photo-01.jpg" },
             { type: "photo", caption: "02 — Section of Pools, Water Rides & Mining Fields", span: "tall", src: "images/project-05/photo-02.jpg" },
-            { type: "doc", caption: "01 — Economic Isolation Diagram", span: "wide", src: "images/project-05/doc-01.jpg" },
             { type: "photo", caption: "03 — Base Section & Water Slides Render", span: "wide", src: "images/project-05/photo-03.jpg" },
-            { type: "doc", caption: "02 — System Diagram", span: "sq", src: "images/project-05/doc-02.jpg" },
             { type: "photo", caption: "04 — Isometric Projection of the Project", span: "tall", src: "images/project-05/photo-04.jpg" },
-            { type: "doc", caption: "03 — Algorithm of Function", span: "wide", src: "images/project-05/doc-03.jpg" },
             { type: "photo", caption: "05 — Featured on ArchDaily", span: "sq", src: "images/project-05/photo-05.jpg", link: "https://www.archdaily.com/918389/tehran-skyscraper-combines-cryptocurrency-mining-with-vertical-water-park", linkLabel: "READ ON ARCHDAILY →" },
-            { type: "doc", caption: "04 — Elements of Proposed Tower", span: "sq", src: "images/project-05/doc-04.jpg" },
             { type: "photo", caption: "06 — Featured on Designboom", span: "sq", src: "images/project-05/photo-06.jpg", link: "https://www.designboom.com/architecture/post-jcpoa-tower-crypto-park-water-theme-park-cryptocurrency-mining-tehran-iran-06-01-2019/", linkLabel: "READ ON DESIGNBOOM →" },
             { type: "photo", caption: "07 — Architectural Concept Animation (Loop)", span: "large", src: "images/project-05/photo-07.gif" },
+            { type: "doc", caption: "01 — Economic Isolation Diagram", span: "wide", src: "images/project-05/doc-01.jpg" },
+            { type: "doc", caption: "02 — System Diagram", span: "sq", src: "images/project-05/doc-02.jpg" },
+            { type: "doc", caption: "03 — Algorithm of Function", span: "wide", src: "images/project-05/doc-03.jpg" },
+            { type: "doc", caption: "04 — Elements of Proposed Tower", span: "sq", src: "images/project-05/doc-04.jpg" },
             { type: "doc", caption: "05 — Section / Mining Fields & Water Amusement Parks", span: "wide", src: "images/project-05/doc-05.jpg" }
           ]
         },
@@ -745,19 +766,19 @@
           sheets: [
             { type: "photo", caption: "01 — Exterior View from Darband Street — South Facade", span: "large", src: "images/project-06/photo-01.jpg" },
             { type: "photo", caption: "02 — Exterior View from Darband Street — South Facade Study", span: "wide", src: "images/project-06/photo-02.jpg" },
-            { type: "doc", caption: "01 — Ground Floor Restaurant Plan", span: "tall", src: "images/project-06/doc-01.jpg" },
             { type: "photo", caption: "03 — Exterior View — Restaurant & Office Entrances", span: "wide", src: "images/project-06/photo-03.jpg" },
             { type: "photo", caption: "04 — Exterior View — Restaurant Stair Facade", span: "sq", src: "images/project-06/photo-04.jpg" },
-            { type: "doc", caption: "02 — First Floor Restaurant Plan", span: "wide", src: "images/project-06/doc-02.jpg" },
             { type: "photo", caption: "05 — Main Entrance Lobby", span: "tall", src: "images/project-06/photo-05.jpg" },
             { type: "photo", caption: "06 — Asian-Themed Restaurant Interior", span: "large", src: "images/project-06/photo-06.jpg" },
-            { type: "doc", caption: "03 — Second Floor Office Plan", span: "wide", src: "images/project-06/doc-03.jpg" },
             { type: "photo", caption: "07 — Asian-Themed Restaurant Interior Study", span: "sq", src: "images/project-06/photo-07.jpg" },
             { type: "photo", caption: "08 — Asian-Themed Restaurant Interior Perspective", span: "wide", src: "images/project-06/photo-08.jpg" },
-            { type: "doc", caption: "04 — Darband Building Architectural Section", span: "wide", src: "images/project-06/doc-04.jpg" },
             { type: "photo", caption: "09 — Restaurant VIP Dining Area", span: "sq", src: "images/project-06/photo-09.jpg" },
-            { type: "doc", caption: "05 — Darband Street Elevation Drawing", span: "sq", src: "images/project-06/doc-05.jpg" },
-            { type: "photo", caption: "10 — Office Entrance Interior with Water Feature", span: "sq", src: "images/project-06/photo-10.jpg" }
+            { type: "photo", caption: "10 — Office Entrance Interior with Water Feature", span: "sq", src: "images/project-06/photo-10.jpg" },
+            { type: "doc", caption: "01 — Ground Floor Restaurant Plan", span: "tall", src: "images/project-06/doc-01.jpg" },
+            { type: "doc", caption: "02 — First Floor Restaurant Plan", span: "wide", src: "images/project-06/doc-02.jpg" },
+            { type: "doc", caption: "03 — Second Floor Office Plan", span: "wide", src: "images/project-06/doc-03.jpg" },
+            { type: "doc", caption: "04 — Darband Building Architectural Section", span: "wide", src: "images/project-06/doc-04.jpg" },
+            { type: "doc", caption: "05 — Darband Street Elevation Drawing", span: "sq", src: "images/project-06/doc-05.jpg" }
           ]
         },
         {
@@ -778,13 +799,13 @@
             { type: "photo", caption: "03 — Exterior Street View — South Elevation Perspective", span: "sq", src: "images/project-07/photo-03.jpg" },
             { type: "photo", caption: "04 — Exterior View — Building Entrance & Commercial Zone", span: "wide", src: "images/project-07/photo-04.jpg" },
             { type: "photo", caption: "05 — Interior Render — Entrance Lobby & Retail Zone", span: "tall", src: "images/project-07/photo-05.jpg" },
-            { type: "doc", caption: "01 — Basement Level Plan (Food Court)", span: "wide", src: "images/project-07/doc-01.jpg" },
             { type: "photo", caption: "06 — Interior Render — Escalators Leading to Restaurant Entrance", span: "sq", src: "images/project-07/photo-06.jpg" },
             { type: "photo", caption: "07 — Interior Render — Basement Food Court", span: "large", src: "images/project-07/photo-07.jpg" },
             { type: "photo", caption: "08 — Interior Render — Food Court Seating Study", span: "wide", src: "images/project-07/photo-08.jpg" },
-            { type: "doc", caption: "02 — Ground Floor Plan (Lobby & Commercial)", span: "wide", src: "images/project-07/doc-02.jpg" },
             { type: "photo", caption: "09 — Interior Render — Food Court Atmosphere", span: "sq", src: "images/project-07/photo-09.jpg" },
             { type: "photo", caption: "10 — 360° Animation — Ground Floor Timber Shell & Entrance", span: "large", src: "images/project-07/photo-10.gif" },
+            { type: "doc", caption: "01 — Basement Level Plan (Food Court)", span: "wide", src: "images/project-07/doc-01.jpg" },
+            { type: "doc", caption: "02 — Ground Floor Plan (Lobby & Commercial)", span: "wide", src: "images/project-07/doc-02.jpg" },
             { type: "doc", caption: "03 — First Floor Plan (Restaurant & Private Terrace)", span: "sq", src: "images/project-07/doc-03.jpg" }
           ]
         },
@@ -806,17 +827,17 @@
             { type: "photo", caption: "03 — South Facade View", span: "sq", src: "images/project-08/photo-03.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "04 — South Facade Detail", span: "sq", src: "images/project-08/photo-04.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "05 — South Facade — Night View", span: "wide", src: "images/project-08/photo-05.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
-            { type: "doc", caption: "01 — Floor Plans (Level -1 to Level 6 & Roof)", span: "tall", src: "images/project-08/doc-01.jpg" },
             { type: "photo", caption: "06 — North Facade Street Perspective", span: "sq", src: "images/project-08/photo-06.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "07 — North Facade — Close-Up Detail", span: "tall", src: "images/project-08/photo-07.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "08 — Parking Level", span: "wide", src: "images/project-08/photo-08.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "09 — Common Staircase", span: "tall", src: "images/project-08/photo-09.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
-            { type: "doc", caption: "02 — Longitudinal Section A", span: "wide", src: "images/project-08/doc-02.jpg" },
             { type: "photo", caption: "10 — Apartment Entrance", span: "sq", src: "images/project-08/photo-10.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "11 — Second Floor Unit Staircase", span: "sq", src: "images/project-08/photo-11.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "12 — Second Floor Unit — Staircase & Kitchen", span: "large", src: "images/project-08/photo-12.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "13 — Top-Level Triplex — Staircase & Kitchen", span: "wide", src: "images/project-08/photo-13.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
             { type: "photo", caption: "14 — Bedroom Access Staircase", span: "tall", src: "images/project-08/photo-14.jpg", creditName: "Parham Taghioff", creditUrl: "https://taghioff.com" },
+            { type: "doc", caption: "01 — Floor Plans (Level -1 to Level 6 & Roof)", span: "tall", src: "images/project-08/doc-01.jpg" },
+            { type: "doc", caption: "02 — Longitudinal Section A", span: "wide", src: "images/project-08/doc-02.jpg" },
             { type: "doc", caption: "03 — Longitudinal Section B", span: "wide", src: "images/project-08/doc-03.jpg" }
           ]
         },
@@ -835,10 +856,10 @@
           sheets: [
             { type: "photo", caption: "01 — Exterior Render — Iran Pavilion at Nanning Expo Garden", span: "large", src: "images/project-09/photo-01.jpg" },
             { type: "photo", caption: "02 — Interior Render — Persian Garden Pavilion", span: "wide", src: "images/project-09/photo-02.jpg" },
-            { type: "doc", caption: "01 — Explanatory Diagrammatic Section", span: "tall", src: "images/project-09/doc-01.jpg" },
             { type: "photo", caption: "03 — Interior Render — Exhibition Hall & Courtyard", span: "sq", src: "images/project-09/photo-03.jpg" },
-            { type: "doc", caption: "02 — Pavilion Floor Plan", span: "wide", src: "images/project-09/doc-02.jpg" },
             { type: "photo", caption: "04 — Interior Render — Aperture & Framed View", span: "tall", src: "images/project-09/photo-04.jpg" },
+            { type: "doc", caption: "01 — Explanatory Diagrammatic Section", span: "tall", src: "images/project-09/doc-01.jpg" },
+            { type: "doc", caption: "02 — Pavilion Floor Plan", span: "wide", src: "images/project-09/doc-02.jpg" },
             { type: "doc", caption: "03 — Isometric Site Context (Garden within a Garden)", span: "large", src: "images/project-09/doc-03.jpg" },
             { type: "doc", caption: "04 — Longitudinal Architectural Section", span: "wide", src: "images/project-09/doc-04.jpg" },
             { type: "doc", caption: "05 — Three Core Design Criteria & Process Diagrams", span: "wide", src: "images/project-09/doc-05.jpg" }
@@ -1055,6 +1076,65 @@
             { type: "doc", caption: "13 — North Elevation", span: "wide", src: "images/project-15/doc-13.jpg" },
             { type: "doc", caption: "14 — West Elevation", span: "wide", src: "images/project-15/doc-14.jpg" },
             { type: "doc", caption: "15 — Azadi Sport Complex Master Site Plan", span: "large", src: "images/project-15/doc-15.jpg" }
+          ]
+        },
+        {
+          id: "PRJ-16",
+          title: "Chitgar Pedestrian Bridge",
+          category: "PEDESTRIAN BRIDGE / START-UP",
+          studioLabel: "STUDIO",
+          studio: '<a class="spec-link" href="https://www.shiftprocesspractice.ir/" target="_blank" rel="noopener">Shift Process Practice</a>',
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Chitgar, Tehran, Iran",
+          year: "2018",
+          area: "18,000 m²",
+          status: "Invited Competition / Concept",
+          summary: "Conceived for an invited competition in Chitgar, Tehran, this 18,000 m² urban infrastructure proposal transforms a conventional pedestrian bridge over Hakim Highway into a multi-layered start-up and public hub. Integrating public parking, civic gathering spaces, and flexible structural bays, the bridge is designed with an adaptable framework capable of accommodating diverse future formal and programmatic expansions.",
+          sheets: [
+            { type: "photo", caption: "01 — Bird's-Eye Render of the Bridge Complex", span: "large", src: "images/project-16/photo-01.jpg" },
+            { type: "photo", caption: "02 — Architectural Section Drawing of the Bridge Complex", span: "wide", src: "images/project-16/photo-02.jpg" },
+            { type: "photo", caption: "03 — Hakim Highway & Site Integration Render", span: "wide", src: "images/project-16/photo-03.jpg" },
+            { type: "photo", caption: "04 — Public Parking Level Render", span: "sq", src: "images/project-16/photo-04.jpg" },
+            { type: "photo", caption: "05 — Bridge Public Space Render", span: "large", src: "images/project-16/photo-05.jpg" },
+            { type: "photo", caption: "06 — Future Expansion Scenarios Render", span: "wide", src: "images/project-16/photo-06.jpg" },
+            { type: "doc", caption: "01 — Floor Plan at Level +10.00 m", span: "wide", src: "images/project-16/doc-01.jpg" },
+            { type: "doc", caption: "02 — Floor Plan at Level +5.00 m", span: "wide", src: "images/project-16/doc-02.jpg" },
+            { type: "doc", caption: "03 — Section B", span: "wide", src: "images/project-16/doc-03.jpg" },
+            { type: "doc", caption: "04 — Section A", span: "wide", src: "images/project-16/doc-04.jpg" },
+            { type: "doc", caption: "05 — Bridge Wall Section & Construction Details", span: "tall", src: "images/project-16/doc-05.jpg" },
+            { type: "doc", caption: "06 — Dual & Hybrid Functions Diagram", span: "sq", src: "images/project-16/doc-06.jpg" },
+            { type: "doc", caption: "07 — Overall Form Generation Diagram", span: "wide", src: "images/project-16/doc-07.jpg" },
+            { type: "doc", caption: "08 — Formal & Functional Options for Future Expansions", span: "large", src: "images/project-16/doc-08.jpg" }
+          ]
+        },
+        {
+          id: "PRJ-17",
+          title: "Hamedan Train Station",
+          category: "TRAIN STATION / HYBRID COMPLEX",
+          studioLabel: "STUDIO",
+          studio: '<a class="spec-link" href="https://www.shiftprocesspractice.ir/" target="_blank" rel="noopener">Shift Process Practice</a>',
+          role: "Concept Design & Spatial Planning, Design Development, Visualization & Presentation",
+          location: "Hamedan, Iran",
+          year: "2018",
+          area: "14,000 m²",
+          status: "Invited Competition / Concept",
+          summary: "A 14,000 m² invited competition proposal for Hamedan's train station, reimagining transit infrastructure as a hybrid civic complex. Rooted in a systematic formal grammar and its spatial evolution across the site, the project connects key urban landmarks while organizing arrival plazas, daylight-filled interior voids, and transit platforms through clear sectional zoning.",
+          sheets: [
+            { type: "photo", caption: "01 — Bird's-Eye Render — Hamedan Train Station Hybrid Complex", span: "large", src: "images/project-17/photo-01.jpg" },
+            { type: "photo", caption: "02 — Human Eye-Level Render — Main Entrance", span: "wide", src: "images/project-17/photo-02.jpg" },
+            { type: "photo", caption: "03 — Interior Render — Station Voids", span: "tall", src: "images/project-17/photo-03.jpg" },
+            { type: "photo", caption: "04 — Exterior Facade Render", span: "wide", src: "images/project-17/photo-04.jpg" },
+            { type: "photo", caption: "05 — Section A", span: "wide", src: "images/project-17/photo-05.jpg" },
+            { type: "photo", caption: "06 — Section B", span: "wide", src: "images/project-17/photo-06.jpg" },
+            { type: "photo", caption: "07 — Section C", span: "wide", src: "images/project-17/photo-07.jpg" },
+            { type: "photo", caption: "08 — Section D", span: "wide", src: "images/project-17/photo-08.jpg" },
+            { type: "photo", caption: "09 — Section E", span: "wide", src: "images/project-17/photo-09.jpg" },
+            { type: "doc", caption: "01 — Design Process Diagram", span: "wide", src: "images/project-17/doc-01.jpg" },
+            { type: "doc", caption: "02 — Formal Grammar & Development Diagram", span: "sq", src: "images/project-17/doc-02.jpg" },
+            { type: "doc", caption: "03 — Site Plan & Key Urban Landmarks of Hamedan", span: "large", src: "images/project-17/doc-03.jpg" },
+            { type: "doc", caption: "04 — Hamedan Station Complex Floor Plans", span: "wide", src: "images/project-17/doc-04.jpg" },
+            { type: "doc", caption: "05 — Sectional Diagram of Station Functions", span: "wide", src: "images/project-17/doc-05.jpg" },
+            { type: "doc", caption: "06 — Enlarged Station Floor Plan", span: "sq", src: "images/project-17/doc-06.jpg" }
           ]
         }
       ]
@@ -1532,17 +1612,42 @@
     }
 
     function renderPuzzleIndex() {
-      const grid = document.getElementById('puzzle-grid');
-      grid.innerHTML = '';
-      allSheets.forEach((item) => {
-        const div = document.createElement('div');
-        div.className = `puzzle-item type-${item.type} span-${item.span || 'sq'}`;
-        const labelHtml = item.type === 'photo'
-          ? `<div class="marker-title">${item.project.title}</div>`
-          : `<div class="cad-title">${item.project.id} // ${item.project.title}</div>`;
-        div.innerHTML = `<img src="${item.src}" alt="${item.project.title}" loading="lazy" />${labelHtml}`;
-        div.onclick = () => openFocusOverlay(item);
-        grid.appendChild(div);
+      const wrap = document.getElementById('index-groups-wrap');
+      wrap.innerHTML = '';
+
+      STUDIO_CONFIG.projects.forEach((proj) => {
+        const group = document.createElement('section');
+        group.className = 'index-project-group';
+
+        const header = document.createElement('div');
+        header.className = 'index-group-header';
+        header.onclick = () => openProjectFolder(proj.id);
+        header.innerHTML = `
+          <span class="index-group-title">${proj.id} — ${proj.title}</span>
+          <span class="index-group-meta">${proj.location} · ${proj.year} · ${proj.sheets.length} SHEETS →</span>
+        `;
+        group.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'puzzle-grid';
+
+        proj.sheets.forEach((sheet, idx) => {
+          const item = { uid: `${proj.id}-${idx}`, project: proj, ...sheet };
+          const div = document.createElement('div');
+          div.className = `puzzle-item type-${item.type} span-${item.span || 'sq'}`;
+
+          const cleanLabel = item.caption.replace(/^\d+\s*—\s*/, '');
+          const labelHtml = item.type === 'photo'
+            ? `<div class="marker-title">${cleanLabel}</div>`
+            : `<div class="cad-title">${cleanLabel}</div>`;
+
+          div.innerHTML = `<div class="puzzle-img-box"><img src="${item.src}" alt="${cleanLabel}" loading="lazy" /></div>${labelHtml}`;
+          div.onclick = () => openFocusOverlay(item);
+          grid.appendChild(div);
+        });
+
+        group.appendChild(grid);
+        wrap.appendChild(group);
       });
     }
 

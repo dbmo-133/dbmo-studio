@@ -181,28 +181,22 @@
     }
     .sheet:hover .sheet-body { transform: translateY(-2px); }
 
-    .sheet.type-photo .sheet-body {
+    .sheet.type-photo .sheet-body,
+    .sheet.type-doc .sheet-body {
       background: var(--photo-mount); padding: 8px 8px 26px 8px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 10px 22px -6px rgba(0, 0, 0, 0.25), 0 0 0 0.75px var(--ink-faint);
       clip-path: polygon(0.4% 0.2%, 99.6% 0%, 100% 99.5%, 0.2% 100%);
     }
 
-    .sheet.type-doc .sheet-body {
-      background: var(--vellum-sheet); padding: 7px 7px 18px 7px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 8px 18px -6px rgba(0, 0, 0, 0.22), 0 0 0 0.75px var(--ink-faint);
-      clip-path: polygon(0% 0.4%, 99.5% 0.1%, 99.8% 99.7%, 0.3% 99.4%);
-    }
-
     .img-well {
       width: 100%; height: 100%; overflow: hidden; position: relative;
       display: flex; align-items: center; justify-content: center;
+      background: var(--photo-mount); box-shadow: inset 0 0 0 0.75px var(--ink-faint);
     }
-    .sheet.type-photo .img-well { background: var(--photo-mount); box-shadow: inset 0 0 0 0.75px var(--ink-faint); }
-    .sheet.type-doc .img-well { background: var(--vellum-sheet); }
 
     .img-well img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-    .sheet.type-doc img { mix-blend-mode: multiply; }
-    body.theme-dark .sheet.type-doc .img-well { background: #EFECE5; }
+    .sheet.type-doc img { mix-blend-mode: normal; }
+    body.theme-dark .sheet.type-doc .img-well { background: var(--photo-mount); }
 
     .marker-title {
       position: absolute; bottom: 4px; left: 10px; right: 10px;
@@ -211,7 +205,7 @@
     }
 
     .cad-title {
-      position: absolute; bottom: 3px; left: 8px; right: 8px;
+      position: absolute; bottom: 4px; left: 10px; right: 10px;
       font-family: var(--font-mono); font-size: 8px; text-transform: uppercase;
       letter-spacing: 0.08em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
@@ -299,11 +293,11 @@
     .puzzle-item.span-tall { grid-column: span 1; grid-row: span 2; }
     .puzzle-item.span-large { grid-column: span 2; grid-row: span 2; }
     .puzzle-item.span-sq { grid-column: span 1; grid-row: span 1; }
-    .puzzle-item.type-photo { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 0.75px var(--ink-faint); }
-    .puzzle-item.type-doc { background: var(--vellum-sheet); padding: 6px 6px 18px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 0.75px var(--ink-faint); }
+    .puzzle-item.type-photo,
+    .puzzle-item.type-doc { background: var(--photo-mount); padding: 8px 8px 24px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 0.75px var(--ink-faint); }
     .puzzle-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .puzzle-item .marker-title { bottom: 3px; left: 9px; font-size: 14px; }
-    .puzzle-item .cad-title { bottom: 3px; left: 7px; font-size: 8px; }
+    .puzzle-item .cad-title { bottom: 4px; left: 9px; font-size: 8px; }
 
     /* PROJECTS VIEW */
     #view-projects { position: fixed; inset: 0; padding: 82px 28px 56px 28px; overflow-y: auto; z-index: 20; display: none; -webkit-overflow-scrolling: touch; }
@@ -1368,8 +1362,8 @@
 
     function fitSheetToNaturalAspect(el, img, item, m) {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const padX = item.type === 'photo' ? 16 : 14;
-      const padY = item.type === 'photo' ? 34 : 25;
+      const padX = 16;
+      const padY = 34;
       const variedArea = m.baseArea * (0.9 + Math.random() * 0.22);
       const ratio = img.naturalWidth / img.naturalHeight;
 
